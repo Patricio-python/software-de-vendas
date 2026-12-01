@@ -123,6 +123,25 @@ class Cliente:
         finally:
             conn.close()
 
+    def listar():
+
+        conn = sqlite3.connect(db.db_filename)
+        cursor = conn.cursor()
+        cursor.execute(db.password)  
+
+        cursor.execute("SELECT idCliente, nome, sobrenome, telefone FROM Cliente")
+        dados=cursor.fetchall()
+        return dados
+
+    def lastrow():
+        conn = sqlite3.connect(db.db_filename)
+        cursor = conn.cursor()
+        cursor.execute(db.password)  
+
+        cursor.execute("SELECT idCliente FROM Cliente ORDER BY idCliente DESC LIMIT 1")
+        id=cursor.fetchall()
+        return id
+            
 class Endereco:
     def __init__(self,id:int,endereco:str,numero:str,complemento:str,bairro:str,cep:str,idCliente:int):
         self.id=id
@@ -368,6 +387,16 @@ class Funcionario:
         finally:
             conn.close()
 
+    def login(login,senha):
+         
+        conn = sqlite3.connect(db.db_filename)
+        cursor = conn.cursor()
+        cursor.execute(db.password)
+
+        cursor.execute("Select idFuncionario, nome, funcao  FROM Funcionario WHERE login=? and senha=?",(login,senha))
+
+        return cursor.fetchall()
+        
 class Servicos:
     def __init__(self,id:int,nome:str,descricao:str,valor:float):
         self.id=id
