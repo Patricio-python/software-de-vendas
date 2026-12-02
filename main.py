@@ -74,38 +74,70 @@ def cliente_listar():
 
 #Funções de navegações
 def aba_cliente_cadastro():
+    #Seta a variavel para fazer o cadastro de cientes
     global administracao_cliente
     administracao_cliente=int(1)
+
+    #Limpa informações do cliente antigo se existir
+    tela_main.nome_cliente_txt.clear()
+    tela_main.sobrenome_cliente_txt.clear()
+    tela_main.cpf_cliente_txt.clear()
+    tela_main.telefone_cliente_txt.clear()
+                    
+    #Limpa Informações do endereço se existir
+    tela_main.logradouro_endereco_txt.clear()
+    tela_main.numero_endereco_txt.clear()
+    tela_main.complemento_endereco_txt.clear()
+    tela_main.bairro_endereco_txt.clear()
+
+    #Leva a aba de cadastro
     tela_main.hud.setCurrentIndex(3)
+
 def aba_cliente_Atualizar():
     administracao_cliente=2
     tela_main.hud.setCurrentIndex(3)
+
 def cliente_imprimir():
     pass
 
 def cliente_salvar():
     if administracao_cliente==int(1):
+
         #Informações do Cliente
         nome=tela_main.nome_cliente_txt.text()
         sobrenome=tela_main.sobrenome_cliente_txt.text()
         cpf=tela_main.cpf_cliente_txt.text()
         telefone=tela_main.telefone_cliente_txt.text()
+        
         #Informações do endereço
         logradouro=tela_main.logradouro_endereco_txt.text()
         numero=tela_main.numero_endereco_txt.text()
         complemento=tela_main.complemento_endereco_txt.text()
         bairro=tela_main.bairro_endereco_txt.text()
         cep=tela_main.cep_endereco_txt.text()
-        
-        try:
-            obj.Cliente.create(nome,sobrenome,cpf,telefone)
-            id_cliente=obj.Cliente.lastrow()
-            obj.Endereco.create(logradouro,numero,complemento,bairro,cep,id_cliente[0][0])
 
-            QtWidgets.QMessageBox.warning(tela_main, "Cadastro de cliente", "Cliente cadastrado com sucesso")
-            QtWidgets.QMessageBox.warning(tela_login, "Atenção", "Acesso negado")
-        except Exception as e:
-            QtWidgets.QMessageBox.warning(tela_main, "Cadastro de cliente", f"Houve um problema ao cadastrar o cliente\nErro:{e}")
+        #Check para analizar se o cpf esta cadastrado
+        check=obj.Cliente.cpf_Check(cpf)
+
+        #Se der positivo retorna a mensagem que o cpf ja esta cadastrado
+        if check:
+            QtWidgets.QMessageBox.warning(tela_main, "Cadastro de cliente", f"<span style='color: #333;'>CPF já cadastrado no sistema!</span>")
+        
+        #ao contrario o cadastro continua
+        else:
+            try:
+                obj.Cliente.create(nome,sobrenome,cpf,telefone) #Cadastra os dados do cliente
+                id_cliente=obj.Cliente.lastrow() #Recupera a ID do cliente criado para usar para criar o endereço
+                obj.Endereco.create(logradouro,numero,complemento,bairro,cep,id_cliente[0][0]) #Cria o endereço vinculando com a ID do cliente
+
+                QtWidgets.QMessageBox.information(tela_main, "Cadastro de cliente", "<span style='color: #333;'>Cliente cadastrado com sucesso</span>")
+
+                cliente_listar() #Atualiza a lista de clientes
+                cliente_voltar() #Retorna a pagina de clientes inicial
+
+            #Se algum erro ocorrer, um alerta irá aparecer na tela 
+            except Exception as e:
+                QtWidgets.QMessageBox.warning(tela_main, "Cadastro de cliente", f"<span style='color: #333;'>Houve um problema ao cadastrar o cliente\nErro:{e}</span>")
     else:
         pass
 def cliente_voltar():
