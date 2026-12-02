@@ -133,6 +133,16 @@ class Cliente:
         dados=cursor.fetchall()
         return dados
 
+    def cpf_Check(cpf):
+
+        conn = sqlite3.connect(db.db_filename)
+        cursor = conn.cursor()
+        cursor.execute(db.password)  
+
+        cursor.execute("SELECT nome FROM Cliente WHERE cpf=?",(cpf,))
+        dados=cursor.fetchall()
+        return dados
+
     def lastrow():
         conn = sqlite3.connect(db.db_filename)
         cursor = conn.cursor()
