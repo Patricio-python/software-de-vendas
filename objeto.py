@@ -643,7 +643,28 @@ class Produto:
         #Finaliza com o encerramento da conexão com o banco de dadosa
         finally:
             conn.close()
-        
+
+    def listar():
+        #Conecta ao banco de dados
+        conn = sqlite3.connect(db.db_filename)
+        cursor = conn.cursor()
+        cursor.execute(db.password)
+
+        #Tenta ler os dados do Produto no banco de dados usando a ID fornecida, e retorna os dados como obejto
+        try:
+            cursor.execute("SELECT idProduto,nome FROM Produto ORDER BY nome ASC")
+            dados=cursor.fetchall()
+            return dados
+
+        #Em caso de erro realiza um rollback por segurança e retorna uma frase com erro
+        except Exception as e:
+                conn.rollback()
+                return f"Erro ao selecionar Produto no banco de dados\nErro: {e}"
+
+        #Finaliza com o encerramento da conexão com o banco de dados
+        finally:
+            conn.close()
+
 class Carrinho:
     def __init__(self,id:int,idCliente:int,total:float,status:bool):
         self.id=id
