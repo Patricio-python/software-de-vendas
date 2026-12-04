@@ -330,7 +330,7 @@ padding: 10px;</string>
       <item>
        <widget class="QStackedWidget" name="hud">
         <property name="currentIndex">
-         <number>3</number>
+         <number>6</number>
         </property>
         <widget class="QWidget" name="page_8">
          <layout class="QVBoxLayout" name="verticalLayout_welcome">
@@ -1180,7 +1180,7 @@ border-radius: 8px;</string>
              <number>20</number>
             </property>
             <item>
-             <widget class="QTableWidget" name="tableWidget_6">
+             <widget class="QTableWidget" name="servico_tabela">
               <property name="alternatingRowColors">
                <bool>true</bool>
               </property>
@@ -1211,7 +1211,7 @@ border-radius: 8px;</string>
                <number>12</number>
               </property>
               <item>
-               <widget class="QLabel" name="label_5">
+               <widget class="QLabel" name="servico_nome_label">
                 <property name="minimumSize">
                  <size>
                   <width>0</width>
@@ -1234,7 +1234,7 @@ border-radius: 8px;</string>
                </widget>
               </item>
               <item>
-               <widget class="QPlainTextEdit" name="plainTextEdit">
+               <widget class="QPlainTextEdit" name="servico_descricao_txt">
                 <property name="readOnly">
                  <bool>true</bool>
                 </property>
@@ -1269,7 +1269,7 @@ border-radius: 8px;</string>
                  </widget>
                 </item>
                 <item>
-                 <widget class="QLabel" name="label_15">
+                 <widget class="QLabel" name="servico_valor_label">
                   <property name="minimumSize">
                    <size>
                     <width>0</width>
@@ -1304,7 +1304,7 @@ border-radius: 8px;</string>
              <number>15</number>
             </property>
             <item>
-             <widget class="QPushButton" name="pushButton_12">
+             <widget class="QPushButton" name="servico_cadastro_bt">
               <property name="minimumSize">
                <size>
                 <width>0</width>
@@ -1320,7 +1320,7 @@ border-radius: 8px;</string>
              </widget>
             </item>
             <item>
-             <widget class="QPushButton" name="pushButton_20">
+             <widget class="QPushButton" name="servico_atualizar_bt">
               <property name="minimumSize">
                <size>
                 <width>0</width>
@@ -1425,7 +1425,7 @@ border-radius: 8px;</string>
              <number>20</number>
             </property>
             <item>
-             <widget class="QPushButton" name="pushButton_14">
+             <widget class="QPushButton" name="servico_voltar_btn">
               <property name="minimumSize">
                <size>
                 <width>0</width>
@@ -1441,7 +1441,7 @@ border-radius: 8px;</string>
              </widget>
             </item>
             <item>
-             <widget class="QPushButton" name="pushButton_13">
+             <widget class="QPushButton" name="servico_salvar_btn">
               <property name="minimumSize">
                <size>
                 <width>0</width>
@@ -1483,7 +1483,7 @@ border-radius: 8px;</string>
              <number>20</number>
             </property>
             <item>
-             <widget class="QTableWidget" name="tableWidget_7">
+             <widget class="QTableWidget" name="produto_tabela">
               <property name="alternatingRowColors">
                <bool>true</bool>
               </property>
@@ -1514,7 +1514,7 @@ border-radius: 8px;</string>
                <number>12</number>
               </property>
               <item>
-               <widget class="QLabel" name="label_6">
+               <widget class="QLabel" name="produto_nome_label">
                 <property name="minimumSize">
                  <size>
                   <width>0</width>
@@ -1537,7 +1537,7 @@ border-radius: 8px;</string>
                </widget>
               </item>
               <item>
-               <widget class="QPlainTextEdit" name="plainTextEdit_3">
+               <widget class="QPlainTextEdit" name="produto_descricao_txt">
                 <property name="readOnly">
                  <bool>true</bool>
                 </property>
@@ -1572,7 +1572,7 @@ border-radius: 8px;</string>
                  </widget>
                 </item>
                 <item>
-                 <widget class="QLabel" name="label_18">
+                 <widget class="QLabel" name="produto_valor_label">
                   <property name="minimumSize">
                    <size>
                     <width>0</width>
@@ -1607,7 +1607,7 @@ border-radius: 8px;</string>
              <number>15</number>
             </property>
             <item>
-             <widget class="QPushButton" name="pushButton_15">
+             <widget class="QPushButton" name="produto_cadastro_btn">
               <property name="minimumSize">
                <size>
                 <width>0</width>
@@ -1623,7 +1623,7 @@ border-radius: 8px;</string>
              </widget>
             </item>
             <item>
-             <widget class="QPushButton" name="pushButton_21">
+             <widget class="QPushButton" name="produto_atualizar_btn">
               <property name="minimumSize">
                <size>
                 <width>0</width>
@@ -1728,7 +1728,7 @@ border-radius: 8px;</string>
              <number>20</number>
             </property>
             <item>
-             <widget class="QPushButton" name="pushButton_16">
+             <widget class="QPushButton" name="produto_voltar_btn">
               <property name="minimumSize">
                <size>
                 <width>0</width>
@@ -1744,7 +1744,7 @@ border-radius: 8px;</string>
              </widget>
             </item>
             <item>
-             <widget class="QPushButton" name="pushButton_17">
+             <widget class="QPushButton" name="produto_salvar_btn">
               <property name="minimumSize">
                <size>
                 <width>0</width>
