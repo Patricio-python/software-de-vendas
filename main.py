@@ -56,8 +56,15 @@ def aba_clientes():
     tela_main.hud.setCurrentIndex(2)
 
 def aba_produtos():
-    tela_main.hud.setCurrentIndex(6)
+    listar_produto() #Lista Produtos do banco de dados na tabela
+    clear_produtos() #Limpa as informações que possam ter ficados por uso anterior
+    tela_main.hud.setCurrentIndex(6) #Troca a aba atual para a aba de Produtos
 
+def clear_produtos():
+        #Atribuição de informações base a aba produto
+        tela_main.produto_nome_label.setText("Nome do Produto")
+        tela_main.produto_descricao_txt.setPlainText("Descrição do Produto")
+        tela_main.produto_valor_label.setText("00.00")    
 def aba_servicos():
     tela_main.hud.setCurrentIndex(4)
 
@@ -84,7 +91,8 @@ def cliente_clear():
     tela_main.bairro_endereco_txt.clear()
     tela_main.cep_endereco_txt.clear()
 
-#Funções de navegações
+    #Funções de navegações
+
 def aba_cliente_cadastro():
     #Seta a variavel para fazer o cadastro de cientes
     global administracao_cliente
@@ -219,6 +227,41 @@ def cliente_voltar():
     cliente_clear()
     tela_main.hud.setCurrentIndex(2)
 
+#Funções para adiministração de produtos
+def listar_produto():
+    dados=obj.Produto.listar()
+    tela_main.produto_tabela.setRowCount(len(dados))
+    for i, prod in enumerate(dados):
+        for j, campo in enumerate(prod):
+            tela_main.produto_tabela.setItem(i, j, QtWidgets.QTableWidgetItem(str(campo)))
+
+def descricao_produto():
+    #Seleção da linha
+    linha = tela_main.produto_tabela.currentRow()
+    
+    #Seleção se uma linha for selecionada
+    if linha>=0:
+        #Identifica a ID do produto
+        id_produto= tela_main.produto_tabela.item(linha, 0).text() 
+        #Cria o objeto Produto usando a ID selecionada
+        produto=obj.Produto.read(id_produto)
+
+        #Atribui as informações na Tela
+        tela_main.produto_nome_label.setText(produto.nome)
+        tela_main.produto_descricao_txt.setPlainText(produto.descricao)
+        tela_main.produto_valor_label.setText((f'{produto.valor:.2f}'))
+        
+def cadastrar_produto():
+    pass 
+def alterar_produto():
+    pass
+def salvar_produto():
+    pass
+def voltar_produto():
+    pass
+
+
+#########################################################
 log = QtWidgets.QApplication([])
 
 #Telas
@@ -247,6 +290,16 @@ btn_imprimir_cliente=tela_main.btn_cliente_imprimir.clicked.connect(cliente_impr
 btn_imprimir_cliente=tela_main.btn_cliente_cadastro_voltar.clicked.connect(cliente_voltar)
 btn_imprimir_cliente=tela_main.btn_cliente_cadastro_salvar.clicked.connect(cliente_salvar)
 
+
+        #Configuração dos botões da aba Produtos
+btn_cadastrar_produto=tela_main.produto_cadastro_btn.clicked.connect(cadastrar_produto)
+btn_alterar_produto=tela_main.produto_atualizar_btn.clicked.connect(alterar_produto)
+btn_salvar_produto=tela_main.produto_salvar_btn.clicked.connect(salvar_produto)
+btn_voltar_produto=tela_main.produto_voltar_btn.clicked.connect(voltar_produto)
+
+    #Configuração de tabelas
+        #Tabelas de Produtos
+tela_main.produto_tabela.cellClicked.connect(descricao_produto)
 if __name__ == "__main__":
     test_starter()
     #tela_main.show()
