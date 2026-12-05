@@ -2,6 +2,8 @@ import database as db
 from sqlcipher3 import dbapi2 as sqlite3
 from datetime import datetime
 
+########### MODIFICAR FUNÇÕES READ #########
+
 def insert(tabela:str, colunas:str,values:tuple):
     
     #Abre a conexão com o banco de dados
@@ -27,8 +29,31 @@ def insert(tabela:str, colunas:str,values:tuple):
     finally:
         conn.close()
 
-def read():
-    pass
+def read(tabela:str,colunas:str,id:int):
+    
+        #Abre a conexão com o banco de dados
+        conn = sqlite3.connect(db.db_filename)
+        cursor = conn.cursor()
+        cursor.execute(db.password)
+    
+        ID=f"id{tabela}"
+        query = f"SELECT {colunas} FROM {tabela} WHERE {ID}=?"
+        values = (id,)
+        #Tenta inserir os valores no banco de dados e retorna informação que cliente foi cadastrado
+        try:
+            cursor.execute(query,values)
+            dados=cursor.fetchone()
+            return dados
+    
+        #Se falhar é realizado um rollback para segurança e retorna informação sobre o erro
+        except Exception as e:
+            conn.rollback()
+            return f"Erro ao Procurar {tabela}\nErro: {e}"
+    
+        #Finaliza com o fechamento da conexão com o banco de dados
+        finally:
+            conn.close()
+
 class Cliente:
     def __init__(self,id:int,nome:str,sobrenome:str,cpf:str,telefone:str):
         self.id=id
