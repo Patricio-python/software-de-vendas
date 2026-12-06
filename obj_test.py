@@ -1,58 +1,8 @@
-import database as db
+import database as db, fastsql as fsql
 from sqlcipher3 import dbapi2 as sqlite3
 from datetime import datetime
 
-########### MODIFICAR FUNÇÕES READ #########
-
-def insert(tabela:str, colunas:str,values:tuple):
-    
-    #Abre a conexão com o banco de dados
-    conn = sqlite3.connect(db.db_filename)
-    cursor = conn.cursor()
-    cursor.execute(db.password)
-
-    colunas_str=", ".join(colunas)
-    placeholders = ", ".join(["?"] * len(values))
-    query = f"INSERT INTO {tabela} ({colunas_str}) VALUES ({placeholders})"
-    #Tenta inserir os valores no banco de dados e retorna informação que cliente foi cadastrado
-    try:
-        cursor.execute(query,values)
-        conn.commit()
-        return f"Cadastro de {tabela} concluido com sucesso"
-
-    #Se falhar é realizado um rollback para segurança e retorna informação sobre o erro
-    except Exception as e:
-        conn.rollback()
-        return f"Erro ao adicionar {tabela}\nErro: {e}"
-
-    #Finaliza com o fechamento da conexão com o banco de dados
-    finally:
-        conn.close()
-
-def read(tabela:str,colunas:str,id:int):
-    
-        #Abre a conexão com o banco de dados
-        conn = sqlite3.connect(db.db_filename)
-        cursor = conn.cursor()
-        cursor.execute(db.password)
-    
-        ID=f"id{tabela}"
-        query = f"SELECT {colunas} FROM {tabela} WHERE {ID}=?"
-        values = (id,)
-        #Tenta inserir os valores no banco de dados e retorna informação que cliente foi cadastrado
-        try:
-            cursor.execute(query,values)
-            dados=cursor.fetchone()
-            return dados
-    
-        #Se falhar é realizado um rollback para segurança e retorna informação sobre o erro
-        except Exception as e:
-            conn.rollback()
-            return f"Erro ao Procurar {tabela}\nErro: {e}"
-    
-        #Finaliza com o fechamento da conexão com o banco de dados
-        finally:
-            conn.close()
+########### CLIENTE FINALIZADO - ATUALIZAR ENDEREÇO #########
 
 class Cliente:
     def __init__(self,id:int,nome:str,sobrenome:str,cpf:str,telefone:str):
@@ -62,35 +12,21 @@ class Cliente:
         self.cpf=cpf
         self.telefone=telefone
 
+    global tabela, colunas
+
+    tabela="Cliente"
+    colunas = ("nome,sobrenome,cpf,telefone")
+    
     def create(nome:str,sobrenome:str,cpf:str,telefone:str)->str:
-        colunas = ("nome", "sobrenome", "cpf", "telefone")
+        colunas = ("nome","sobrenome","cpf","telefone")
         valores = (nome, sobrenome, cpf, telefone)
-        response=insert("Cliente",colunas,valores)
+        response=fsql.insert(tabela,colunas,valores)
         return response
     
     def read(id:int)->object:
-        ("Usando a ID de um cliente irá retornar os dados desse cliente como Objeto 'clt_dados' ")
-
-        #Conecta ao banco de dados
-        conn = sqlite3.connect(db.db_filename)
-        cursor = conn.cursor()
-        cursor.execute(db.password)
-
-        #Tenta ler os dados do cliente no banco de dados usando a ID fornecida, e retorna os dados como obejto 'clt_dados'
-        try:
-            cursor.execute("SELECT idCliente,nome,sobrenome,cpf,telefone FROM Cliente WHERE idCliente=?", (str(id)))
-            dados=cursor.fetchone()
-            clt_dados=Cliente(dados[0],dados[1],dados[2],dados[3],dados[4])
-            return clt_dados
-
-        #Em caso de erro realiza um rollback por segurança e retorna uma frase com erro
-        except Exception as e:
-                conn.rollback()
-                return f"Erro ao selecionar no banco de dados\nErro: {e}"
-
-        #Finaliza com o encerramento da conexão com o banco de dados
-        finally:
-            conn.close()
+        dados=fsql.select(tabela,colunas,id)
+        cliente_dados=Cliente(int(id),dados[0],dados[1],dados[2],dados[3])
+        return cliente_dados
 
     def update(id:int,nome:str,sobrenome:str,cpf:str,telefone:str):
         ("Usado para atualizar um Cliente no banco de dados.\n\n"
@@ -113,58 +49,15 @@ class Cliente:
             temp.cpf=cpf
         if telefone!="":
             temp.telefone=telefone
-        
-        #Inicia conexão com o banco de dados
-        conn = sqlite3.connect(db.db_filename)
-        cursor = conn.cursor()
-        cursor.execute(db.password)
-
-        #Tenta atualizar o banco de dados com o Objeto temp utlizando a ID fornecida na função,
-        # retornando a informação de que foi bem sucedido
-        try:
-            cursor.execute("UPDATE Cliente SET nome=?, sobrenome=?, cpf=?, telefone=? WHERE idCliente=?", (temp.nome,temp.sobrenome,temp.cpf,temp.telefone,id))
-            conn.commit()
-            return f"Cliente {temp.nome} Atualizado com sucesso"
-        # Se houver algum erro será realizado um rollback e informado o erro que orcorreu
-        except Exception as e:
-            conn.rollback()
-            return f"Erro ao Atualizar no banco de dados\nErro: {e}"
-
-        #Finaliza com o encerramento da conexão com o banco de dados
-        finally:
-            conn.close()
+        dados=f'{temp.nome},{temp.sobrenome},{temp.cpf},{temp.telefone}'
+        fsql.update(tabela,colunas,dados,id)
 
     def delete(id: int) -> str:
         """Utilizado para deletar do banco de dados os dados do cliente com a ID selecionada"""
-
-        #Inicia conexão com o banco de dados
-        conn = sqlite3.connect(db.db_filename)
-        cursor = conn.cursor()
-        cursor.execute(db.password)
-
-        #Tenta deletar as informação do cliente com a ID fornecida e retornando str de sucesso
-        try:
-            cursor.execute("DELETE FROM Cliente WHERE idCliente=?", (str(id)))
-            conn.commit()
-            return f"Cliente com o ID: {id} deletado com sucesso"
-
-        #Em caso de falha um rollback será realizado e uma str informa que ocorreu um erro e qual o erro                
-        except Exception as e:
-                conn.rollback()
-                return f"Erro ao Deletar\nErro: {e}"
-
-        #Finaliza com o encerramento da conexão com o banco de dadosa
-        finally:
-            conn.close()
+        fsql.delete(tabela,id)
 
     def listar():
-
-        conn = sqlite3.connect(db.db_filename)
-        cursor = conn.cursor()
-        cursor.execute(db.password)  
-
-        cursor.execute("SELECT idCliente, nome, sobrenome, telefone FROM Cliente")
-        dados=cursor.fetchall()
+        dados=fsql.list(tabela,"idCliente,nome,sobrenome,telefone")
         return dados
 
     def cpf_Check(cpf):
@@ -280,9 +173,8 @@ class Funcionario:
     def create(nome:str,funcao:str,login:str,senha:str)->str:
         colunas = ("nome", "funcao", "login", "senha")
         valores = (nome, funcao, login, senha)
-        response=insert("Funcionario",colunas,valores)
+        response=fsql.insert("Funcionario",colunas,valores)
         return response        
-
 
     def read(id:str)->object:
         ("Usando a ID de um Funcionario irá retornar os dados do Funcionario")
@@ -395,7 +287,7 @@ class Servicos:
     def create(nome:str,descricao:str,valor:float)->str:
         colunas = ("nome", "descricao", "valor")
         valores = (nome, descricao, valor)
-        response=insert("Servicos",colunas,valores)
+        response=fsql.insert("Servicos",colunas,valores)
         return response
     
     def read(id:str)->object:
@@ -619,7 +511,7 @@ class Carrinho:
     def create(idCliente:int)->str:
         colunas = ("idCliente")
         valores = (f"{idCliente},")
-        response=insert("Carrinho",colunas,valores)
+        response=fsql.insert("Carrinho",colunas,valores)
         return response
 
     def read(id:str)->object:
@@ -718,7 +610,7 @@ class Produto_carrinho:
     def create(idCarrinho:int,idProduto:int,quantidade:int)->str:
         colunas = (idCarrinho, "idProduto", "quantidade")
         valores = (idCarrinho, idProduto, quantidade)
-        response=insert("Produto_Carrinho",colunas,valores)
+        response=fsql.insert("Produto_Carrinho",colunas,valores)
         return response
     def read(idCarrinho:int)->object:
         ("Usando a ID irá retornar os Produtos e quantidade do Carrinho ")
@@ -886,7 +778,7 @@ class Venda:
         data=datetime.now().strftime("%d/%m/%Y %H:%M:%S")
         colunas = ("data", "idFuncionario", "idCarrinho")
         valores = (data, idFuncionario, idCarrinho)
-        response=insert("Venda",colunas,valores)
+        response=fsql.insert("Venda",colunas,valores)
         return response
 
     def read(id:int)->object:
