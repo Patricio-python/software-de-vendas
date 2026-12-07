@@ -2,7 +2,7 @@ import database as db, fastsql as fsql
 from sqlcipher3 import dbapi2 as sqlite3
 from datetime import datetime
 
-########### FUNCIONARIO FINALIZADO - ATUALIZAR SERVICOS #########
+########### SERVICO FINALIZADO - ATUALIZAR PRODUTO #########
 
 class Cliente:
     
@@ -246,6 +246,9 @@ class Funcionario:
         return cursor.fetchall()
         
 class Servicos:
+    tabela="Servicos"
+    colunas = ("nome,descricao,valor")
+
     def __init__(self,id:int,nome:str,descricao:str,valor:float):
         self.id=id
         self.nome=nome
@@ -253,35 +256,19 @@ class Servicos:
         self.valor=valor
 
     def create(nome:str,descricao:str,valor:float)->str:
-        colunas = ("nome", "descricao", "valor")
+        colunas = Servicos.colunas.split(",")
         valores = (nome, descricao, valor)
         response=fsql.insert("Servicos",colunas,valores)
         return response
     
     def read(id:str)->object:
         ("Usando a ID de um Servico irá retornar os dados do servico como Objeto ")
-
-        #Conecta ao banco de dados
-        conn = sqlite3.connect(db.db_filename)
-        cursor = conn.cursor()
-        cursor.execute(db.password)
-
-        #Tenta ler os dados do Servico no banco de dados usando a ID fornecida, e retorna os dados como obejto
         try:
-            cursor.execute("SELECT nome,descricao,valor FROM Servicos WHERE idServicos=?", (str(id)))
-            dados=cursor.fetchone()
-            servico_dados=Servicos(id,dados[0],dados[1],dados[2])
-            return servico_dados
-
-        #Em caso de erro realiza um rollback por segurança e retorna uma frase com erro
+            dados=fsql.select(Servicos.tabela,Servicos.colunas,id)
+            return Servicos(id,dados[0],dados[1],dados[2])
         except Exception as e:
-                conn.rollback()
-                return f"Erro ao selecionar no banco de dados\nErro: {e}"
-
-        #Finaliza com o encerramento da conexão com o banco de dados
-        finally:
-            conn.close()
-
+            return f'Erro ao buscas Servico.\n ERRO: {e}'
+        
     def update(id:int,nome:str,descricao:str,valor:str):
         ("Usado para atualizar um Servico no banco de dados.\n\n"
         "Selecione a ID do servico que será atualizado.\n\n"
@@ -301,52 +288,30 @@ class Servicos:
             temp.descricao=descricao
         if valor!="":
             temp.valor=valor
-        
 
-        #Inicia conexão com o banco de dados
-        conn = sqlite3.connect(db.db_filename)
-        cursor = conn.cursor()
-        cursor.execute(db.password)
-
-        #Tenta atualizar o banco de dados com o Objeto temp utlizando a ID fornecida na função,
-        # retornando a informação se foi bem sucedido
+        dados=f'{temp.nome},{temp.descricao},{temp.valor}'
         try:
-            cursor.execute("UPDATE Servicos SET nome=?, descricao=?, valor=? WHERE idServicos=?", (temp.nome,temp.descricao,temp.valor,id))
-            conn.commit()
-            return f"Servico Atualizado com sucesso"
-        
-        # Se houver algum erro será realizado um rollback e informado o erro que orcorreu
+            fsql.update(Servicos.tabela,Servicos.colunas,dados,id)
+            return f'Serviço atualizado com sucesso'
         except Exception as e:
-            conn.rollback()
-            return f"Erro ao atualizar Servico no banco de dados\nErro: {e}"
-
-        #Finaliza com o encerramento da conexão com o banco de dados
-        finally:
-            conn.close()
+            return f'Erro ao atualizar Servico.\nErro: {e}'
 
     def delete(id: int) -> str:
         """Utilizado para deletar do banco de dados os dados do Servico usando a ID selecionada"""
 
-        #Inicia conexão com o banco de dados
-        conn = sqlite3.connect(db.db_filename)
-        cursor = conn.cursor()
-        cursor.execute(db.password)
-
-        #Tenta deletar as informação do Servico com a ID fornecida e retornando str de sucesso
         try:
-            cursor.execute("DELETE FROM Servicos WHERE idServicos=?", (str(id)))
-            conn.commit()
-            return f"Servico {id}: foi deletado com sucesso"
-
-        #Em caso de falha um rollback será realizado e uma str informa que ocorreu um erro e qual o erro                
+            fsql.delete(Servicos.tabela,id)
+            return f'Servico de ID: {id} Exluido com sucesso'
         except Exception as e:
-                conn.rollback()
-                return f"Erro ao Deletar\nErro: {e}"
+            return f"Erro ao Deletar\nErro: {e}"
 
-        #Finaliza com o encerramento da conexão com o banco de dadosa
-        finally:
-            conn.close()
-
+    def listar():
+        try:
+            dados=fsql.list(Servicos.tabela,"*")
+            return dados
+        except Exception as e:
+            return f'Erro ao buscar dados.\nERRO: {e}'
+        
 class Produto:
     def __init__(self,id:int,nome:str,descricao:str,valor:float):
         self.id=id
