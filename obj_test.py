@@ -2,31 +2,27 @@ import database as db, fastsql as fsql
 from sqlcipher3 import dbapi2 as sqlite3
 from datetime import datetime
 
-########### CARRINHO FINALIZADO - ATUALIZAR PRODUTO_CARRINHO #########
-
 class Cliente:
     
     tabela="Cliente"
     colunas = ("nome,sobrenome,cpf,telefone")
     
-    def __init__(self,id:int,nome:str,sobrenome:str,cpf:str,telefone:str,tabela:str, colunas:str):
+    def __init__(self,id:int,nome:str,sobrenome:str,cpf:str,telefone:str):
         self.id=id
         self.nome=nome
         self.sobrenome=sobrenome
         self.cpf=cpf
         self.telefone=telefone
     
-
     def create(nome:str,sobrenome:str,cpf:str,telefone:str)->str:
         colunas = ("nome","sobrenome","cpf","telefone")
         valores = (nome, sobrenome, cpf, telefone)
-        response=fsql.insert(Cliente.tabela,colunas,valores)
-        return response
+        return fsql.insert(Cliente.tabela,colunas,valores)
     
     def read(id:int)->object:
         dados=fsql.select(Cliente.tabela,Cliente.colunas,id)
-        cliente_dados=Cliente(int(id),dados[0],dados[1],dados[2],dados[3],Cliente.tabela,Cliente.colunas)
-        return cliente_dados
+        dados=Cliente(id,dados[0],dados[1],dados[2],dados[3])
+        return dados
 
     def update(id:int,nome:str,sobrenome:str,cpf:str,telefone:str):
         ("Usado para atualizar um Cliente no banco de dados.\n\n"
@@ -50,27 +46,17 @@ class Cliente:
         if telefone!="":
             temp.telefone=telefone
         dados=f'{temp.nome},{temp.sobrenome},{temp.cpf},{temp.telefone}'
-        try:
-            fsql.update(Cliente.tabela,Cliente.colunas,dados,id)
-            return f"{Cliente.tabela} atualizado com sucesso"
-        except Exception as e:
-            return f"Erro ao atualizar {Cliente.tabela}\nErro: {e}"
+        
+        return fsql.update(Cliente.tabela,Cliente.colunas,dados,id)
 
     def delete(id: int) -> str:
         """Utilizado para deletar do banco de dados os dados do cliente com a ID selecionada"""
-        try:
-            fsql.delete(Cliente.tabela,id)
-            return f"{Cliente.tabela} excuido com sucesso"
-        except Exception as e:
-            return f"Erro ao deletar {Cliente.tabela}\nErro: {e}"
+    
+        return fsql.delete(Cliente.tabela,id)
         
     def listar():
-        try:
-            dados=fsql.list(Cliente.tabela,"idCliente,nome,sobrenome,telefone")
-            return dados
-        except Exception as e:
-            return f"Erro ao buscar dados {Cliente.tabela}\nErro: {e}"
-        
+        return fsql.list(Cliente.tabela,"idCliente,nome,sobrenome,telefone")
+            
     def cpf_Check(cpf):
 
         conn = sqlite3.connect(db.db_filename)
@@ -107,8 +93,7 @@ class Endereco:
 
         colunas = ("endereco", "numero", "complemento", "bairro", "cep", "idCliente")
         valores = (endereco, numero, complemento, bairro, cep, idCliente)
-        response=fsql.insert(Endereco.tabela,colunas,valores)
-        return response        
+        return fsql.insert(Endereco.tabela,colunas,valores)         
 
     def read(id:int):
         coluna_updt=("idEndereco,"+Endereco.colunas)
@@ -141,28 +126,16 @@ class Endereco:
             temp.cep=cep
 
         dados=f'{temp.endereco},{temp.numero},{temp.complemento},{temp.bairro},{temp.cep}'
-        try:
-            fsql.update(Endereco.tabela,Endereco.colunas[:-10],dados,idCliente)
-            return(f"{Endereco.tabela} atualizado com sucesso")
         
-        except Exception as e:
-            return(f'Erro: {e}')
+        return fsql.update(Endereco.tabela,Endereco.colunas[:-10],dados,idCliente)
 
     def delete(id: int) -> str:
         """Utilizado para deletar do banco de dados os dados do Endereco usado ID do cliente selecionado"""
 
-        try:
-            fsql.delete(Endereco.tabela,id)
-            return f'{Endereco.tabela} excluido com sucesso.'
-        except Exception as e:
-            return f'Erro ao excluir {Endereco.tabela}.\nErro: {e}'
+        return fsql.delete(Endereco.tabela,id)
 
     def listar():
-        try:
-            dados=fsql.list(Endereco.tabela,Endereco.colunas)
-            return dados
-        except Exception as e:
-            return f"Erro ao buscar dados {Cliente.tabela}\nErro: {e}"
+        return fsql.list(Endereco.tabela,Endereco.colunas)
     
 class Funcionario:
     tabela="Funcionario"
@@ -178,16 +151,13 @@ class Funcionario:
     def create(nome:str,funcao:str,login:str,senha:str)->str:
         valores = (nome,funcao,login,senha)
         colunas=Funcionario.colunas.split(",")
-        response=fsql.insert(Funcionario.tabela,colunas,valores)
-        return response        
+        return fsql.insert(Funcionario.tabela,colunas,valores)
 
     def read(id:str)->object:
         ("Usando a ID de um Funcionario irá retornar os dados do Funcionario")
-        try:
-            dados=(fsql.select(Funcionario.tabela,Funcionario.colunas,id))
-            return Funcionario(id,dados[0],dados[1],dados[2],dados[3])
-        except Exception as e:
-            return f'Erro buscar {Funcionario.tabela}.\n Erro: {e}'
+        dados=fsql.select(Funcionario.tabela,Funcionario.colunas,id)
+        return Funcionario(int(id),dados[0],dados[1],dados[2],dados[3])
+
         
     def update(id:int,nome:str,funcao:str,login:str,senha:str):
         ("Usado para atualizar um Funcionario no banco de dados.\n\n"
@@ -213,27 +183,16 @@ class Funcionario:
             temp.senha=senha
 
         dados= f"{temp.nome},{temp.funcao},{temp.login},{temp.senha}"
-        try:
-            fsql.update(Funcionario.tabela,Funcionario.colunas,dados,id)
-            return f'{Funcionario.tabela} atualizado com sucaesso.'
-        except Exception as e:
-            return f'Erro ao atualizar {Funcionario.tabela}.\n Erro: {e}'
+        
+        return fsql.update(Funcionario.tabela,Funcionario.colunas,dados,id)
 
     def delete(id: int) -> str:
         """Utilizado para deletar do banco de dados os dados do Funcionario usado ID selecionada"""
 
-        try:
-            fsql.delete(Funcionario.tabela,id)
-            return f'{Funcionario.tabela} ID: {id} excluido com sucesso'
-        except Exception as e:
-            return f'Erro ao deletar.\nErro: {e}'
+        return fsql.delete(Funcionario.tabela,id)
 
     def listar():
-        try:
-            dados=fsql.list(Funcionario.tabela,"*")
-            return dados
-        except Exception as e:
-            return f'Erro ao listar.\nErro: {e}'
+        return fsql.list(Funcionario.tabela,"*")
         
     def login(login,senha):
          
@@ -258,8 +217,7 @@ class Servicos:
     def create(nome:str,descricao:str,valor:float)->str:
         colunas = Servicos.colunas.split(",")
         valores = (nome, descricao, valor)
-        response=fsql.insert(Servicos.tabela,colunas,valores)
-        return response
+        return fsql.insert(Servicos.tabela,colunas,valores)
     
     def read(id:str)->object:
         ("Usando a ID de um Servico irá retornar os dados do servico como Objeto ")
@@ -290,27 +248,16 @@ class Servicos:
             temp.valor=valor
 
         dados=f'{temp.nome},{temp.descricao},{temp.valor}'
-        try:
-            fsql.update(Servicos.tabela,Servicos.colunas,dados,id)
-            return f'Serviço atualizado com sucesso'
-        except Exception as e:
-            return f'Erro ao atualizar Servico.\nErro: {e}'
+        
+        return fsql.update(Servicos.tabela,Servicos.colunas,dados,id)
 
     def delete(id: int) -> str:
         """Utilizado para deletar do banco de dados os dados do Servico usando a ID selecionada"""
 
-        try:
-            fsql.delete(Servicos.tabela,id)
-            return f'Servico de ID: {id} Exluido com sucesso'
-        except Exception as e:
-            return f"Erro ao Deletar\nErro: {e}"
+        return fsql.delete(Servicos.tabela,id)
 
     def listar():
-        try:
-            dados=fsql.list(Servicos.tabela,"*")
-            return dados
-        except Exception as e:
-            return f'Erro ao buscar dados.\nERRO: {e}'
+        return fsql.list(Servicos.tabela,"*")
         
 class Produto:
 
@@ -374,11 +321,7 @@ class Produto:
             return f"Erro ao Deletar\nErro: {e}"
 
     def listar():
-        try:
-            dados=fsql.list(Produto.tabela,"*")
-            return dados
-        except Exception as e:
-            return f'Erro ao buscar dados.\nERRO: {e}'
+        return fsql.list(Produto.tabela,"*")
 
 class Carrinho:
 
@@ -395,18 +338,13 @@ class Carrinho:
         coluna = ("idCliente",)
         valores = (f"{idCliente}")
         
-        try:
-            dados =  fsql.insert(Carrinho.tabela,coluna,valores)
-            return dados
-        except Exception as e:
-            return f'Erro ao criar Carrinho.\nERRO: {e}'
+        return fsql.insert(Carrinho.tabela,coluna,valores)
 
     def read(id:str)->object:
         ("Usando a ID irá retornar os dados de Carrinho como Objeto 'carrinho_dados' ")
         try:
             dados=fsql.select(Carrinho.tabela,Carrinho.colunas,id)
-            carrinho=Carrinho(id,dados[1],dados[2],dados[3])
-            return carrinho
+            return Carrinho(id,dados[1],dados[2],dados[3])
         except Exception as e:
             return f"Erro ao selecionar no banco de dados.\nERro: {e}"
 
@@ -441,16 +379,19 @@ class Carrinho:
         return fsql.list(Carrinho.tabela,Carrinho.colunas)   
     
 class Produto_carrinho:
+    tabela="Produto_Carrinho"
+    colunas=("idCarrinho,idProduto,quantidade")
+
     def __init__(self,idCarrinho:int,idProduto:int,quantidade:int):
         self.idCarrinho=idCarrinho
         self.idProduto=idProduto
         self.quantidade=quantidade
 
     def create(idCarrinho:int,idProduto:int,quantidade:int)->str:
-        colunas = (idCarrinho, "idProduto", "quantidade")
-        valores = (idCarrinho, idProduto, quantidade)
-        response=fsql.insert("Produto_Carrinho",colunas,valores)
-        return response
+        valores=(idCarrinho,idProduto,quantidade)
+        coluna=Produto_carrinho.colunas.split(",")
+        return fsql.insert(Produto_carrinho.tabela,coluna,valores)
+        
     def read(idCarrinho:int)->object:
         ("Usando a ID irá retornar os Produtos e quantidade do Carrinho ")
 
@@ -463,13 +404,12 @@ class Produto_carrinho:
         try:
             cursor.execute("SELECT * FROM Produto_Carrinho WHERE idCarrinho=?", (str(idCarrinho)))
             dados=cursor.fetchall()
-            
             return dados
 
         #Em caso de erro realiza um rollback por segurança e retorna uma frase com erro
         except Exception as e:
-                conn.rollback()
-                return f"Erro ao selecionar no banco de dados\nErro: {e}"
+            conn.rollback()
+            return f"Erro ao selecionar no banco de dados\nErro: {e}"
 
         #Finaliza com o encerramento da conexão com o banco de dados
         finally:
@@ -477,7 +417,7 @@ class Produto_carrinho:
 
     def update(idCarrinho:int,idProduto:int,quantidade:int):
         ("Usado para modificar a quantidade de um produto em um carrinho")
-
+        
         #Inicia conexão com o banco de dados
         conn = sqlite3.connect(db.db_filename)
         cursor = conn.cursor()
@@ -522,17 +462,22 @@ class Produto_carrinho:
         finally:
             conn.close()
 
+    def listar():
+        return fsql.list(Produto_carrinho.tabela,Produto_carrinho.colunas)
+
 class Servico_carrinho:
+    tabela="Servico_Carrinho"
+    colunas=("idCarrinho,idServicos,quantidade")
+
     def __init__(self,idCarrinho:int,idServico:int,quantidade:int):
         self.idCarrinho=idCarrinho
         self.idServico=idServico
         self.quantidade=quantidade
 
     def create(idCarrinho:int,idServico:int,quantidade:int)->str:
-        colunas = (idCarrinho, "idServico", "quantidade")
-        valores = (idCarrinho, idServico, quantidade)
-        response=insert("Servico_Carrinho",colunas,valores)
-        return response
+        valores=(idCarrinho,idServico,quantidade)
+        coluna=Servico_carrinho.colunas.split(",")
+        return fsql.insert(Servico_carrinho.tabela,coluna,valores)
 
     def read(idCarrinho:int)->object:
         ("Usando a ID irá retornar os Servicos e quantidade do Carrinho ")
@@ -605,7 +550,11 @@ class Servico_carrinho:
         finally:
             conn.close()
 
+    def listar():
+        return fsql.list(Servico_carrinho.tabela,Servico_carrinho.colunas)
+    
 class Venda:
+    colunas=("idVenda,data,idFuncionario,idCarrinho")
     def __init__(self,id,data,idFuncionario,idCarrinho):
         self.id=id
         self.data=data
@@ -617,58 +566,18 @@ class Venda:
         data=datetime.now().strftime("%d/%m/%Y %H:%M:%S")
         colunas = ("data", "idFuncionario", "idCarrinho")
         valores = (data, idFuncionario, idCarrinho)
-        response=fsql.insert("Venda",colunas,valores)
-        return response
+        return fsql.insert("Venda",colunas,valores)
 
     def read(id:int)->object:
         ("Usando a ID da venda irá retornar as informações da venda, podendo usar a ID do carrinho "
         "para procurar os produtos e serviços inseridos nele")
-
-        #Conecta ao banco de dados
-        conn = sqlite3.connect(db.db_filename)
-        cursor = conn.cursor()
-        cursor.execute(db.password)
-
-        #Tenta ler os dados da vanda no banco de dados usando a ID fornecida, e retorna os dados como objeto
-        try:
-            cursor.execute("SELECT data,idFuncionario,idCarrinho FROM Venda WHERE idVenda=?", (str(id)))
-            dados=cursor.fetchone()
-            obj_venda=Venda(id,dados[0],dados[1],dados[2])
-            return obj_venda
-
-        #Em caso de erro realiza um rollback por segurança e retorna uma frase com erro
-        except Exception as e:
-                conn.rollback()
-                return f"Erro ao selecionar Servicos no banco de dados\nErro: {e}"
-
-        #Finaliza com o encerramento da conexão com o banco de dados
-        finally:
-            conn.close()
-
+        dados=fsql.select("Venda",Venda.colunas,id)
+        return Venda(dados[0],dados[1],dados[2],dados[3])
+    
     #Por sergurança não haverá função update. Upadte de uma venda mudará os itens no carrinho.
     #Então convem deixar as informações de quem vendeu, e quando vendeu e qual carrinho associado.
 
     def delete(id:int) -> str:
         ("""Utilizado para deletar do banco de dados os dados de uma venda realizada. 
         Realizar somente para deletar uma compra ja efetuada""")
-        
-        #Inicia conexão com o banco de dados
-        conn = sqlite3.connect(db.db_filename)
-        cursor = conn.cursor()
-        cursor.execute(db.password)
-
-        #Tenta deletar as informação da Venda com a ID fornecida e retornando str de sucesso
-        try:
-            cursor.execute("DELETE FROM Venda WHERE idVenda=?", (id,))
-            conn.commit()
-            return f"Venda {id} foi deletado com sucesso "
-
-        #Em caso de falha um rollback será realizado e uma str informa que ocorreu um erro e qual o erro                
-        except Exception as e:
-                conn.rollback()
-                return f"Erro ao Deletar Venda {id} no Banco de dados \nErro: {e}"
-
-        #Finaliza com o encerramento da conexão com o banco de dadosa
-        finally:
-            conn.close()
-            
+        return fsql.delete("Venda",id)    
