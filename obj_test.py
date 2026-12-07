@@ -2,7 +2,7 @@ import database as db, fastsql as fsql
 from sqlcipher3 import dbapi2 as sqlite3
 from datetime import datetime
 
-########### PRODUTO FINALIZADO - ATUALIZAR CARRINHO #########
+########### CARRINHO FINALIZADO - ATUALIZAR PRODUTO_CARRINHO #########
 
 class Cliente:
     
@@ -381,6 +381,10 @@ class Produto:
             return f'Erro ao buscar dados.\nERRO: {e}'
 
 class Carrinho:
+
+    tabela="Carrinho"
+    colunas = ("idCarrinho,idCliente,total,status")
+
     def __init__(self,id:int,idCliente:int,total:float,status:bool):
         self.id=id
         self.idCliente=idCliente
@@ -388,34 +392,23 @@ class Carrinho:
         self.status=status
 
     def create(idCliente:int)->str:
-        colunas = ("idCliente")
-        valores = (f"{idCliente},")
-        response=fsql.insert("Carrinho",colunas,valores)
-        return response
+        coluna = ("idCliente",)
+        valores = (f"{idCliente}")
+        
+        try:
+            dados =  fsql.insert(Carrinho.tabela,coluna,valores)
+            return dados
+        except Exception as e:
+            return f'Erro ao criar Carrinho.\nERRO: {e}'
 
     def read(id:str)->object:
         ("Usando a ID irá retornar os dados de Carrinho como Objeto 'carrinho_dados' ")
-
-        #Conecta ao banco de dados
-        conn = sqlite3.connect(db.db_filename)
-        cursor = conn.cursor()
-        cursor.execute(db.password)
-
-        #Tenta ler os dados do Carrinho no banco de dados usando a ID fornecida, e retorna os dados como obejto
         try:
-            cursor.execute("SELECT idCarrinho,idCliente,total,status FROM carrinho WHERE idCarrinho=?", (str(id)))
-            dados=cursor.fetchone()
-            carrinho_dados=Carrinho(dados[0],dados[1],dados[2],dados[3])
-            return carrinho_dados
-
-        #Em caso de erro realiza um rollback por segurança e retorna uma frase com erro
+            dados=fsql.select(Carrinho.tabela,Carrinho.colunas,id)
+            carrinho=Carrinho(id,dados[1],dados[2],dados[3])
+            return carrinho
         except Exception as e:
-                conn.rollback()
-                return f"Erro ao selecionar no banco de dados\nErro: {e}"
-
-        #Finaliza com o encerramento da conexão com o banco de dados
-        finally:
-            conn.close()
+            return f"Erro ao selecionar no banco de dados.\nERro: {e}"
 
     def update(id:int,idCliente:int,status:bool):
         ("Usado para atualizar um Carrinho no banco de dados.\n\n"
@@ -425,6 +418,7 @@ class Carrinho:
         'No exemplo apenas o campo de Status será alterado para TRUE no Carrinho com ID=2'
         "Atributo 'Total' Não é modificado pq ele possui gatilhos de alteração")
 
+        coluna = "idCliente,status"
         #Busca as informações atuais do Carrinho no banco de dados e salva como objeto temp
         temp=Carrinho.read(id)
 
@@ -435,51 +429,17 @@ class Carrinho:
             temp.idCliente=idCliente
         if status!="":
             temp.status=status
+        dados=f'{temp.idCliente},{temp.status}'
 
-        #Inicia conexão com o banco de dados
-        conn = sqlite3.connect(db.db_filename)
-        cursor = conn.cursor()
-        cursor.execute(db.password)
-
-        #Tenta atualizar o banco de dados com o Objeto temp utlizando a ID fornecida na função,
-        # retornando a informação se foi bem sucedido
-        try:
-            cursor.execute("UPDATE Carrinho SET idCliente=?, status=? WHERE idCarrinho=?", (temp.idCliente,temp.status,id))
-            conn.commit()
-            return f"Carrinho atualizado com sucesso"
+        return fsql.update(Carrinho.tabela,coluna,dados,id)
         
-        # Se houver algum erro será realizado um rollback e informado o erro que orcorreu
-        except Exception as e:
-            conn.rollback()
-            return f"Erro ao atualizar o Carrinho no banco de dados\nErro: {e}"
-
-        #Finaliza com o encerramento da conexão com o banco de dados
-        finally:
-            conn.close()
-
     def delete(id: int) -> str:
         """Utilizado para deletar do banco de dados os dados do Carrinho usando ID selecionada"""
+        return fsql.delete(Carrinho.tabela,id)
 
-        #Inicia conexão com o banco de dados
-        conn = sqlite3.connect(db.db_filename)
-        cursor = conn.cursor()
-        cursor.execute(db.password)
-
-        #Tenta deletar as informação do carrinho com a ID fornecida e retornando str de sucesso
-        try:
-            cursor.execute("DELETE FROM Carrinho WHERE idCarrinho=?", (str(id)))
-            conn.commit()
-            return f"Carrinho {id} : foi deletado com sucesso"
-
-        #Em caso de falha um rollback será realizado e uma str informa que ocorreu um erro e qual o erro                
-        except Exception as e:
-                conn.rollback()
-                return f"Erro ao Deletar Carrinho {id} \nErro: {e}"
-
-        #Finaliza com o encerramento da conexão com o banco de dadosa
-        finally:
-            conn.close()
-
+    def listar():
+        return fsql.list(Carrinho.tabela,Carrinho.colunas)   
+    
 class Produto_carrinho:
     def __init__(self,idCarrinho:int,idProduto:int,quantidade:int):
         self.idCarrinho=idCarrinho
