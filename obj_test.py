@@ -2,7 +2,7 @@ import database as db, fastsql as fsql
 from sqlcipher3 import dbapi2 as sqlite3
 from datetime import datetime
 
-########### ENDERECO FINALIZADO - ATUALIZAR FUNCIONARIO #########
+########### FUNCIONARIO FINALIZADO - ATUALIZAR SERVICOS #########
 
 class Cliente:
     
@@ -165,6 +165,9 @@ class Endereco:
             return f"Erro ao buscar dados {Cliente.tabela}\nErro: {e}"
     
 class Funcionario:
+    tabela="Funcionario"
+    colunas = ("nome,funcao,login,senha")
+
     def __init__(self,id:int,nome:str,funcao:str,login:str,senha:str):
         self.id=id
         self.nome=nome
@@ -173,35 +176,19 @@ class Funcionario:
         self.senha=senha
 
     def create(nome:str,funcao:str,login:str,senha:str)->str:
-        colunas = ("nome", "funcao", "login", "senha")
-        valores = (nome, funcao, login, senha)
-        response=fsql.insert("Funcionario",colunas,valores)
+        valores = (nome,funcao,login,senha)
+        colunas=Funcionario.colunas.split(",")
+        response=fsql.insert(Funcionario.tabela,colunas,valores)
         return response        
 
     def read(id:str)->object:
         ("Usando a ID de um Funcionario irá retornar os dados do Funcionario")
-
-        #Conecta ao banco de dados
-        conn = sqlite3.connect(db.db_filename)
-        cursor = conn.cursor()
-        cursor.execute(db.password)
-
-        #Tenta ler os dados do Funcionario no banco de dados usando a ID fornecida, e retorna os dados como obejto 'Funcionario_dados'
         try:
-            cursor.execute("SELECT nome,funcao,login,senha FROM Funcionario WHERE idFuncionario=?", (str(id)))
-            dados=cursor.fetchone()
-            Funcionario_dados=Funcionario(int(id),dados[0],dados[1],dados[2],dados[3])
-            return Funcionario_dados
-
-        #Em caso de erro realiza um rollback por segurança e retorna uma frase com erro
+            dados=(fsql.select(Funcionario.tabela,Funcionario.colunas,id))
+            return Funcionario(id,dados[0],dados[1],dados[2],dados[3])
         except Exception as e:
-                conn.rollback()
-                return f"Erro ao selecionar Funcionario no banco de dados\nErro: {e}"
-
-        #Finaliza com o encerramento da conexão com o banco de dados
-        finally:
-            conn.close()
-
+            return f'Erro buscar {Funcionario.tabela}.\n Erro: {e}'
+        
     def update(id:int,nome:str,funcao:str,login:str,senha:str):
         ("Usado para atualizar um Funcionario no banco de dados.\n\n"
         "Selecione a ID do Funcionario que será atualizado.\n\n"
@@ -225,50 +212,29 @@ class Funcionario:
         if senha!="":
             temp.senha=senha
 
-        #Inicia conexão com o banco de dados
-        conn = sqlite3.connect(db.db_filename)
-        cursor = conn.cursor()
-        cursor.execute(db.password)
-
-        #Tenta atualizar o banco de dados com o Objeto temp utlizando a ID fornecida na função,
-        # retornando a informação se foi bem sucedido
+        dados= f"{temp.nome},{temp.funcao},{temp.login},{temp.senha}"
         try:
-            cursor.execute("UPDATE Funcionario SET nome=?, funcao=?, login=?, senha=? WHERE idFuncionario=?", (temp.nome,temp.funcao,temp.login,temp.senha,id))
-            conn.commit()
-            return f"Funcionario Atualizado com sucesso"
-        
-        # Se houver algum erro será realizado um rollback e informado o erro que orcorreu
+            fsql.update(Funcionario.tabela,Funcionario.colunas,dados,id)
+            return f'{Funcionario.tabela} atualizado com sucaesso.'
         except Exception as e:
-            conn.rollback()
-            return f"Erro ao atualizar Funcionario no banco de dados\nErro: {e}"
-
-        #Finaliza com o encerramento da conexão com o banco de dados
-        finally:
-            conn.close()
+            return f'Erro ao atualizar {Funcionario.tabela}.\n Erro: {e}'
 
     def delete(id: int) -> str:
         """Utilizado para deletar do banco de dados os dados do Funcionario usado ID selecionada"""
 
-        #Inicia conexão com o banco de dados
-        conn = sqlite3.connect(db.db_filename)
-        cursor = conn.cursor()
-        cursor.execute(db.password)
-
-        #Tenta deletar as informação do Funcionario com a ID fornecida e retornando str de sucesso
         try:
-            cursor.execute("DELETE FROM Funcionario WHERE idFuncionario=?", (str(id)))
-            conn.commit()
-            return f"O Funcionario foi deletado com sucesso"
-
-        #Em caso de falha um rollback será realizado e uma str informa que ocorreu um erro e qual o erro                
+            fsql.delete(Funcionario.tabela,id)
+            return f'{Funcionario.tabela} ID: {id} excluido com sucesso'
         except Exception as e:
-                conn.rollback()
-                return f"Erro ao Deletar\nErro: {e}"
+            return f'Erro ao deletar.\nErro: {e}'
 
-        #Finaliza com o encerramento da conexão com o banco de dadosa
-        finally:
-            conn.close()
-
+    def listar():
+        try:
+            dados=fsql.list(Funcionario.tabela,"*")
+            return dados
+        except Exception as e:
+            return f'Erro ao listar.\nErro: {e}'
+        
     def login(login,senha):
          
         conn = sqlite3.connect(db.db_filename)
