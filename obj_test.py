@@ -2,30 +2,30 @@ import database as db, fastsql as fsql
 from sqlcipher3 import dbapi2 as sqlite3
 from datetime import datetime
 
-########### CLIENTE FINALIZADO - ATUALIZAR ENDEREÇO #########
+########### ENDERECO FINALIZADO - ATUALIZAR FUNCIONARIO #########
 
 class Cliente:
-    def __init__(self,id:int,nome:str,sobrenome:str,cpf:str,telefone:str):
+    
+    tabela="Cliente"
+    colunas = ("nome,sobrenome,cpf,telefone")
+    
+    def __init__(self,id:int,nome:str,sobrenome:str,cpf:str,telefone:str,tabela:str, colunas:str):
         self.id=id
         self.nome=nome
         self.sobrenome=sobrenome
         self.cpf=cpf
         self.telefone=telefone
-
-    global tabela, colunas
-
-    tabela="Cliente"
-    colunas = ("nome,sobrenome,cpf,telefone")
     
+
     def create(nome:str,sobrenome:str,cpf:str,telefone:str)->str:
         colunas = ("nome","sobrenome","cpf","telefone")
         valores = (nome, sobrenome, cpf, telefone)
-        response=fsql.insert(tabela,colunas,valores)
+        response=fsql.insert(Cliente.tabela,colunas,valores)
         return response
     
     def read(id:int)->object:
-        dados=fsql.select(tabela,colunas,id)
-        cliente_dados=Cliente(int(id),dados[0],dados[1],dados[2],dados[3])
+        dados=fsql.select(Cliente.tabela,Cliente.colunas,id)
+        cliente_dados=Cliente(int(id),dados[0],dados[1],dados[2],dados[3],Cliente.tabela,Cliente.colunas)
         return cliente_dados
 
     def update(id:int,nome:str,sobrenome:str,cpf:str,telefone:str):
@@ -50,16 +50,27 @@ class Cliente:
         if telefone!="":
             temp.telefone=telefone
         dados=f'{temp.nome},{temp.sobrenome},{temp.cpf},{temp.telefone}'
-        fsql.update(tabela,colunas,dados,id)
+        try:
+            fsql.update(Cliente.tabela,Cliente.colunas,dados,id)
+            return f"{Cliente.tabela} atualizado com sucesso"
+        except Exception as e:
+            return f"Erro ao atualizar {Cliente.tabela}\nErro: {e}"
 
     def delete(id: int) -> str:
         """Utilizado para deletar do banco de dados os dados do cliente com a ID selecionada"""
-        fsql.delete(tabela,id)
-
+        try:
+            fsql.delete(Cliente.tabela,id)
+            return f"{Cliente.tabela} excuido com sucesso"
+        except Exception as e:
+            return f"Erro ao deletar {Cliente.tabela}\nErro: {e}"
+        
     def listar():
-        dados=fsql.list(tabela,"idCliente,nome,sobrenome,telefone")
-        return dados
-
+        try:
+            dados=fsql.list(Cliente.tabela,"idCliente,nome,sobrenome,telefone")
+            return dados
+        except Exception as e:
+            return f"Erro ao buscar dados {Cliente.tabela}\nErro: {e}"
+        
     def cpf_Check(cpf):
 
         conn = sqlite3.connect(db.db_filename)
@@ -80,6 +91,9 @@ class Cliente:
         return id
             
 class Endereco:
+    tabela="Endereco"
+    colunas = ("endereco,numero,complemento,bairro,cep,idCliente")
+    
     def __init__(self,id:int,endereco:str,numero:str,complemento:str,bairro:str,cep:str,idCliente:int):
         self.id=id
         self.endereco=endereco
@@ -90,11 +104,18 @@ class Endereco:
         self.idCliente=idCliente
 
     def create(endereco:str,numero:str,complemento:str,bairro:str,cep:str,idCliente:int)->str:
+
         colunas = ("endereco", "numero", "complemento", "bairro", "cep", "idCliente")
         valores = (endereco, numero, complemento, bairro, cep, idCliente)
-        response=insert("Endereco",colunas,valores)
+        response=fsql.insert(Endereco.tabela,colunas,valores)
         return response        
 
+    def read(id:int):
+        coluna_updt=("idEndereco,"+Endereco.colunas)
+        dados=fsql.select(Endereco.tabela,coluna_updt,id)
+        endereco_dados=Endereco(dados[0],dados[1],dados[2],dados[3],dados[4],dados[5],id)
+        return endereco_dados
+        
     def update(endereco:str,numero:str,complemento:str,bairro:str,cep:str,idCliente:int):
         ("Usado para atualizar um Endereco no banco de dados.\n\n"
         "Selecione a ID do cliente que será atualizado.\n\n"
@@ -119,49 +140,30 @@ class Endereco:
         if cep!="":
             temp.cep=cep
 
-        #Inicia conexão com o banco de dados
-        conn = sqlite3.connect(db.db_filename)
-        cursor = conn.cursor()
-        cursor.execute(db.password)
-
-        #Tenta atualizar o banco de dados com o Objeto temp utlizando a ID fornecida na função,
-        # retornando a informação se foi bem sucedido
+        dados=f'{temp.endereco},{temp.numero},{temp.complemento},{temp.bairro},{temp.cep}'
         try:
-            cursor.execute("UPDATE Endereco SET endereco=?, numero=?, complemento=?, bairro=?, cep=? WHERE idCliente=?", (temp.endereco,temp.numero,temp.complemento,temp.bairro,temp.cep,idCliente))
-            conn.commit()
-            return f"Endereco Atualizado com sucesso"
+            fsql.update(Endereco.tabela,Endereco.colunas[:-10],dados,idCliente)
+            return(f"{Endereco.tabela} atualizado com sucesso")
         
-        # Se houver algum erro será realizado um rollback e informado o erro que orcorreu
         except Exception as e:
-            conn.rollback()
-            return f"Erro ao atualizar Endereco no banco de dados\nErro: {e}"
-
-        #Finaliza com o encerramento da conexão com o banco de dados
-        finally:
-            conn.close()
+            return(f'Erro: {e}')
 
     def delete(id: int) -> str:
         """Utilizado para deletar do banco de dados os dados do Endereco usado ID do cliente selecionado"""
 
-        #Inicia conexão com o banco de dados
-        conn = sqlite3.connect(db.db_filename)
-        cursor = conn.cursor()
-        cursor.execute(db.password)
-        #Tenta deletar as informação do endereco do cliente com a ID fornecida e retornando str de sucesso
         try:
-            cursor.execute("DELETE FROM Endereco WHERE idCliente=?", (str(id)))
-            conn.commit()
-            return f"Endereço do cliente: {id} foi deletado com sucesso"
-
-        #Em caso de falha um rollback será realizado e uma str informa que ocorreu um erro e qual o erro                
+            fsql.delete(Endereco.tabela,id)
+            return f'{Endereco.tabela} excluido com sucesso.'
         except Exception as e:
-                conn.rollback()
-                return f"Erro ao Deletar\nErro: {e}"
+            return f'Erro ao excluir {Endereco.tabela}.\nErro: {e}'
 
-        #Finaliza com o encerramento da conexão com o banco de dadosa
-        finally:
-            conn.close()
-
+    def listar():
+        try:
+            dados=fsql.list(Endereco.tabela,Endereco.colunas)
+            return dados
+        except Exception as e:
+            return f"Erro ao buscar dados {Cliente.tabela}\nErro: {e}"
+    
 class Funcionario:
     def __init__(self,id:int,nome:str,funcao:str,login:str,senha:str):
         self.id=id
