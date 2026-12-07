@@ -2,7 +2,7 @@ import database as db, fastsql as fsql
 from sqlcipher3 import dbapi2 as sqlite3
 from datetime import datetime
 
-########### SERVICO FINALIZADO - ATUALIZAR PRODUTO #########
+########### PRODUTO FINALIZADO - ATUALIZAR CARRINHO #########
 
 class Cliente:
     
@@ -258,7 +258,7 @@ class Servicos:
     def create(nome:str,descricao:str,valor:float)->str:
         colunas = Servicos.colunas.split(",")
         valores = (nome, descricao, valor)
-        response=fsql.insert("Servicos",colunas,valores)
+        response=fsql.insert(Servicos.tabela,colunas,valores)
         return response
     
     def read(id:str)->object:
@@ -313,126 +313,72 @@ class Servicos:
             return f'Erro ao buscar dados.\nERRO: {e}'
         
 class Produto:
+
+    tabela="Produto"
+    colunas = ("nome,descricao,valor")
+
     def __init__(self,id:int,nome:str,descricao:str,valor:float):
         self.id=id
         self.nome=nome
         self.descricao=descricao
         self.valor=valor
 
-    def create(nome:str,descricao:str,valor:float):
-        colunas = ("nome", "descricao", "valor")
+    def create(nome:str,descricao:str,valor:float)->str:
+        colunas = Produto.colunas.split(",")
         valores = (nome, descricao, valor)
-        response=insert("Produto",colunas,valores)
+        response=fsql.insert(Produto.tabela,colunas,valores)
         return response
-
+    
     def read(id:str)->object:
-        ("Usando a ID de um Produto irá retornar os dados do Produto como Objeto ")
-
-        #Conecta ao banco de dados
-        conn = sqlite3.connect(db.db_filename)
-        cursor = conn.cursor()
-        cursor.execute(db.password)
-
-        #Tenta ler os dados do Produto no banco de dados usando a ID fornecida, e retorna os dados como obejto
+        ("Usando a ID de um Produto irá retornar os dados do produto como Objeto ")
         try:
-            cursor.execute("SELECT nome,descricao,valor FROM Produto WHERE idProduto=?", (str(id)))
-            dados=cursor.fetchone()
-            produto_dados=Produto(id,dados[0],dados[1],dados[2])
-            return produto_dados
-
-        #Em caso de erro realiza um rollback por segurança e retorna uma frase com erro
+            dados=fsql.select(Produto.tabela,Produto.colunas,id)
+            return Produto(id,dados[0],dados[1],dados[2])
         except Exception as e:
-                conn.rollback()
-                return f"Erro ao selecionar Produto no banco de dados\nErro: {e}"
-
-        #Finaliza com o encerramento da conexão com o banco de dados
-        finally:
-            conn.close()
-
+            return f'Erro ao buscas Servico.\n ERRO: {e}'
+        
     def update(id:int,nome:str,descricao:str,valor:str):
         ("Usado para atualizar um Produto no banco de dados.\n\n"
-        "Selecione a ID do Produto que será atualizado.\n\n"
+        "Selecione a ID do produto que será atualizado.\n\n"
         'Utilize "" para os campos que não serão alterados e use string para os campos a serem alterados\n\n'
-        'EX: Produto.update( "Cadeira", "" , "15.00" , 3)\n\n'
-        'No exemplo apenas os campos de Nome e Valor serão alterados no Produto de ID 3 ')
+        'EX: Servicos.update( "", "" , "45.21" , 5)\n\n'
+        'No exemplo apenas os campos de Valor será alterados no Servico de ID 5 ')
 
-        #Busca as informações atuais do Servico no banco de dados e salva como objeto temp
+        #Busca as informações atuais do Produto no banco de dados e salva como objeto temp
         temp=Produto.read(id)
 
         #Faz as alterações no Obejto temp se os campos não estiverem vazios na função
         #Se os campos estiverem "" não haverá mudanças e os valores permaneceram o mesmo de quando recuperados
-        # pelo banco d dados
+        # pelo banco de dados
         if nome!="":
             temp.nome=nome
         if descricao!="":
             temp.descricao=descricao
         if valor!="":
             temp.valor=valor
-        
-        #Inicia conexão com o banco de dados
-        conn = sqlite3.connect(db.db_filename)
-        cursor = conn.cursor()
-        cursor.execute(db.password)
 
-        #Tenta atualizar o banco de dados com o Objeto temp utlizando a ID fornecida na função,
-        # retornando a informação se foi bem sucedido
+        dados=f'{temp.nome},{temp.descricao},{temp.valor}'
         try:
-            cursor.execute("UPDATE Produto SET nome=?, descricao=?, valor=? WHERE idProduto=?", (temp.nome,temp.descricao,temp.valor,id))
-            conn.commit()
-            return f"Produto Atualizado com sucesso"
-        
-        # Se houver algum erro será realizado um rollback e informado o erro que orcorreu
+            fsql.update(Produto.tabela,Produto.colunas,dados,id)
+            return f'Produto atualizado com sucesso'
         except Exception as e:
-            conn.rollback()
-            return f"Erro ao atualizar Produto no banco de dados\nErro: {e}"
-
-        #Finaliza com o encerramento da conexão com o banco de dados
-        finally:
-            conn.close()
+            return f'Erro ao atualizar Produto.\nErro: {e}'
 
     def delete(id: int) -> str:
-        """Utilizado para deletar do banco de dados os dados do Produto usando ID selecionada"""
+        """Utilizado para deletar do banco de dados os dados do Produto usando a ID selecionada"""
 
-        #Inicia conexão com o banco de dados
-        conn = sqlite3.connect(db.db_filename)
-        cursor = conn.cursor()
-        cursor.execute(db.password)
-
-        #Tenta deletar as informação do Produto com a ID fornecida e retornando str de sucesso
         try:
-            cursor.execute("DELETE FROM Produto WHERE idProduto=?", (str(id)))
-            conn.commit()
-            return f"Produto {id}: foi deletado com sucesso"
-
-        #Em caso de falha um rollback será realizado e uma str informa que ocorreu um erro e qual o erro                
+            fsql.delete(Produto.tabela,id)
+            return f'Produto de ID: {id} Exluido com sucesso'
         except Exception as e:
-                conn.rollback()
-                return f"Erro ao Deletar Produto \nErro: {e}"
-
-        #Finaliza com o encerramento da conexão com o banco de dadosa
-        finally:
-            conn.close()
+            return f"Erro ao Deletar\nErro: {e}"
 
     def listar():
-        #Conecta ao banco de dados
-        conn = sqlite3.connect(db.db_filename)
-        cursor = conn.cursor()
-        cursor.execute(db.password)
-
-        #Tenta ler os dados do Produto no banco de dados usando a ID fornecida, e retorna os dados como obejto
         try:
-            cursor.execute("SELECT idProduto,nome FROM Produto ORDER BY nome ASC")
-            dados=cursor.fetchall()
+            dados=fsql.list(Produto.tabela,"*")
             return dados
-
-        #Em caso de erro realiza um rollback por segurança e retorna uma frase com erro
         except Exception as e:
-                conn.rollback()
-                return f"Erro ao selecionar Produto no banco de dados\nErro: {e}"
-
-        #Finaliza com o encerramento da conexão com o banco de dados
-        finally:
-            conn.close()
+            return f'Erro ao buscar dados.\nERRO: {e}'
 
 class Carrinho:
     def __init__(self,id:int,idCliente:int,total:float,status:bool):
