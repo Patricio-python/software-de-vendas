@@ -330,7 +330,7 @@ padding: 10px;</string>
       <item>
        <widget class="QStackedWidget" name="hud">
         <property name="currentIndex">
-         <number>6</number>
+         <number>7</number>
         </property>
         <widget class="QWidget" name="page_8">
          <layout class="QVBoxLayout" name="verticalLayout_welcome">
@@ -1537,7 +1537,7 @@ border-radius: 8px;</string>
                </widget>
               </item>
               <item>
-               <widget class="QPlainTextEdit" name="produto_descricao_txt">
+               <widget class="QPlainTextEdit" name="produto_descricao_plainTxt">
                 <property name="readOnly">
                  <bool>true</bool>
                 </property>
@@ -1660,7 +1660,7 @@ border-radius: 8px;</string>
            <number>25</number>
           </property>
           <item>
-           <widget class="QLabel" name="label_16">
+           <widget class="QLabel" name="cadastro_produto_label">
             <property name="minimumSize">
              <size>
               <width>0</width>
@@ -1688,7 +1688,7 @@ border-radius: 8px;</string>
              <number>12</number>
             </property>
             <item>
-             <widget class="QLineEdit" name="lineEdit_14">
+             <widget class="QLineEdit" name="produto_nome_txt">
               <property name="minimumSize">
                <size>
                 <width>0</width>
@@ -1701,7 +1701,7 @@ border-radius: 8px;</string>
              </widget>
             </item>
             <item>
-             <widget class="QLineEdit" name="lineEdit_15">
+             <widget class="QLineEdit" name="produto_valor_txt">
               <property name="minimumSize">
                <size>
                 <width>0</width>
@@ -1714,7 +1714,7 @@ border-radius: 8px;</string>
              </widget>
             </item>
             <item>
-             <widget class="QPlainTextEdit" name="plainTextEdit_4">
+             <widget class="QPlainTextEdit" name="produto_descricao_txt">
               <property name="placeholderText">
                <string>Descrição detalhada do produto...</string>
               </property>
