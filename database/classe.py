@@ -1,4 +1,4 @@
-import database as db, fastsql as fsql
+import database.database as db, database.fastsql as fsql
 from sqlcipher3 import dbapi2 as sqlite3
 from datetime import datetime
 
@@ -56,7 +56,11 @@ class Cliente:
         
     def listar():
         return fsql.list(Cliente.tabela,"idCliente,nome,sobrenome,telefone")
-            
+
+    def buscar(termo: str):
+        # Concatena nome e sobrenome no SQLite para buscar pelo nome completo também
+        return fsql.buscar(Cliente.tabela, "idCliente, nome, sobrenome, telefone", "nome || ' ' || sobrenome", termo)
+
     def cpf_Check(cpf):
 
         conn = sqlite3.connect(db.db_filename)
@@ -258,6 +262,9 @@ class Servicos:
 
     def listar():
         return fsql.list(Servicos.tabela,"*")
+
+    def buscar(termo: str):
+        return fsql.buscar(Servicos.tabela, "idServicos, nome", "nome", termo)
         
 class Produto:
 
@@ -322,6 +329,11 @@ class Produto:
 
     def listar():
         return fsql.list(Produto.tabela,"*")
+
+    def buscar(termo: str):
+        return fsql.buscar(Produto.tabela, "idProduto, nome", "nome", termo)
+
+
 
 class Carrinho:
 
