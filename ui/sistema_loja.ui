@@ -330,7 +330,7 @@ padding: 10px;</string>
       <item>
        <widget class="QStackedWidget" name="hud">
         <property name="currentIndex">
-         <number>7</number>
+         <number>0</number>
         </property>
         <widget class="QWidget" name="page_8">
          <layout class="QVBoxLayout" name="verticalLayout_welcome">
@@ -1357,7 +1357,7 @@ border-radius: 8px;</string>
            <number>25</number>
           </property>
           <item>
-           <widget class="QLabel" name="label_13">
+           <widget class="QLabel" name="servico_cad_label">
             <property name="minimumSize">
              <size>
               <width>0</width>
@@ -1385,7 +1385,7 @@ border-radius: 8px;</string>
              <number>12</number>
             </property>
             <item>
-             <widget class="QLineEdit" name="lineEdit_12">
+             <widget class="QLineEdit" name="servico_cad_nome_txt">
               <property name="minimumSize">
                <size>
                 <width>0</width>
@@ -1398,7 +1398,7 @@ border-radius: 8px;</string>
              </widget>
             </item>
             <item>
-             <widget class="QLineEdit" name="lineEdit_13">
+             <widget class="QLineEdit" name="servico_cad_valor_txt">
               <property name="minimumSize">
                <size>
                 <width>0</width>
@@ -1411,7 +1411,7 @@ border-radius: 8px;</string>
              </widget>
             </item>
             <item>
-             <widget class="QPlainTextEdit" name="plainTextEdit_2">
+             <widget class="QPlainTextEdit" name="servico_cad_desc_txt">
               <property name="placeholderText">
                <string>Descrição detalhada do serviço...</string>
               </property>
