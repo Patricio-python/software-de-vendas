@@ -1,6 +1,7 @@
 from PyQt5 import uic,QtWidgets
-import database as db, obj_test as obj
 from datetime import datetime
+
+import database as db, classe as cls
 
 global funcionario_id,funcionario_nome,funcionario_funcao,idCliente_att,idProduto_att
 #Variaveis para funcionario
@@ -29,7 +30,7 @@ def entrar():
     senha=tela_login.txt_senha.text()
 
     #Função para buscar as informações do banco de dados
-    fetch=obj.Funcionario.login(login,senha)
+    fetch=cls.Funcionario.login(login,senha)
     
     if fetch:
         #Guardando os dados do funcionario para uso futuro
@@ -68,6 +69,8 @@ class Nav:
 
     def aba_servicos():
         tela_main.hud.setCurrentIndex(4)
+        Servico.listar()
+        Servico.clear()
 
 #Funções para administração de clientes
 class Cliente:
@@ -75,7 +78,7 @@ class Cliente:
         pass
     #cria a lista de clientes na aba
     def listar():
-        dados=obj.Cliente.listar()
+        dados=cls.Cliente.listar()
         tela_main.tabela_clientes.setRowCount(len(dados))
         for i, cli in enumerate(dados):
             for j, campo in enumerate(cli):
@@ -117,8 +120,8 @@ class Cliente:
             
             idCliente_att= tela_main.tabela_clientes.item(linha, 0).text()
             
-            cliente_temp=obj.Cliente.read(idCliente_att)
-            endereco_temp=obj.Endereco.read(idCliente_att)
+            cliente_temp=cls.Cliente.read(idCliente_att)
+            endereco_temp=cls.Endereco.read(idCliente_att)
             
             #Muda os placeholders para mostrar ao cliente o que mudar
             tela_main.nome_cliente_txt.setPlaceholderText(cliente_temp.nome)
@@ -159,7 +162,7 @@ class Cliente:
 
             else:
                 #Check para analizar se o cpf esta cadastrado
-                check=obj.Cliente.cpf_Check(cpf)
+                check=cls.Cliente.cpf_Check(cpf)
 
                 #Se der positivo retorna a mensagem que o cpf ja esta cadastrado
                 if check:
@@ -168,9 +171,9 @@ class Cliente:
                 #ao contrario o cadastro continua
                 else:
                     try:
-                        obj.Cliente.create(nome,sobrenome,cpf,telefone) #Cadastra os dados do cliente
-                        id_cliente=obj.Cliente.lastrow() #Recupera a ID do cliente criado para usar para criar o endereço
-                        obj.Endereco.create(logradouro,numero,complemento,bairro,cep,id_cliente[0][0]) #Cria o endereço vinculando com a ID do cliente
+                        cls.Cliente.create(nome,sobrenome,cpf,telefone) #Cadastra os dados do cliente
+                        id_cliente=cls.Cliente.lastrow() #Recupera a ID do cliente criado para usar para criar o endereço
+                        cls.Endereco.create(logradouro,numero,complemento,bairro,cep,id_cliente[0][0]) #Cria o endereço vinculando com a ID do cliente
 
                         QtWidgets.QMessageBox.information(tela_main, "Cadastro de cliente", "<span style='color: #333;'>Cliente cadastrado com sucesso</span>")
 
@@ -198,8 +201,8 @@ class Cliente:
             cep=tela_main.cep_endereco_txt.text()
 
             try:
-                obj.Cliente.update(idCliente_att,nome,sobrenome,cpf,telefone)
-                obj.Endereco.update(logradouro,numero,complemento,bairro,cep,idCliente_att)
+                cls.Cliente.update(idCliente_att,nome,sobrenome,cpf,telefone)
+                cls.Endereco.update(logradouro,numero,complemento,bairro,cep,idCliente_att)
                 QtWidgets.QMessageBox.information(tela_main, "Atualização de cliente", "<span style='color: #333;'>Cliente atualizado com sucesso</span>")
 
             except Exception as e:
@@ -249,7 +252,7 @@ class Produto:
         tela_main.produto_valor_txt.setText("")    
 
     def listar():
-        dados=obj.Produto.listar()
+        dados=cls.Produto.listar()
         tela_main.produto_tabela.setRowCount(len(dados))
         for i, prod in enumerate(dados):
             for j, campo in enumerate(prod):
@@ -264,7 +267,7 @@ class Produto:
             #Identifica a ID do produto
             id_produto= tela_main.produto_tabela.item(linha, 0).text() 
             #Cria o objeto Produto usando a ID selecionada
-            produto=obj.Produto.read(id_produto)
+            produto=cls.Produto.read(id_produto)
 
             #Atribui as informações na Tela
             tela_main.produto_nome_label.setText(produto.nome)
@@ -300,7 +303,7 @@ class Produto:
             
             idProduto_att= tela_main.produto_tabela.item(linha, 0).text()
             
-            produto_temp=obj.Produto.read(idProduto_att)
+            produto_temp=cls.Produto.read(idProduto_att)
                         
             #Muda os placeholders para mostrar ao cliente o que mudar
             tela_main.produto_nome_txt.setPlaceholderText(produto_temp.nome)
@@ -326,7 +329,7 @@ class Produto:
                 QtWidgets.QMessageBox.warning(tela_main, "Cadastro de produto", f"<span style='color: #333;'>Valor inválido!\nUse valores inteiros EX: 20.00</span>")
             else:
                 try:
-                    obj.Produto.create(nome,descricao,valor) #Cadastra os dados do cliente
+                    cls.Produto.create(nome,descricao,valor) #Cadastra os dados do cliente
                     
                     QtWidgets.QMessageBox.information(tela_main, "Cadastro de Produto", "<span style='color: #333;'>Produto cadastrado com sucesso</span>")
 
@@ -343,15 +346,19 @@ class Produto:
             nome=tela_main.produto_nome_txt.text().strip()
             valor=tela_main.produto_valor_txt.text().replace(",",".").strip()
             descricao=tela_main.produto_descricao_txt.toPlainText().strip()
-            try:
-                valor=float(tela_main.produto_valor_txt.text().replace(",",".").strip())
-            except:                            
-                valor="erro"            
-            if not isinstance(valor,float):
+        
+            if valor!="":        
+                try:
+                    valor=float(tela_main.produto_valor_txt.text().replace(",",".").strip())
+                except:                            
+                    valor="erro"            
+            
+            if not isinstance(valor,float) and valor!="":
                 QtWidgets.QMessageBox.warning(tela_main, "Cadastro de produto", f"<span style='color: #333;'>Valor inválido!\nUse valores inteiros EX: 20.00</span>")
+            
             else:
                 try:
-                    obj.Produto.update(idProduto_att,nome,descricao,valor)
+                    cls.Produto.update(idProduto_att,nome,descricao,valor)
 
                     QtWidgets.QMessageBox.information(tela_main, "Atualização de Poduto", "<span style='color: #333;'>Produto atualizado com sucesso</span>")
 
@@ -370,6 +377,153 @@ class Produto:
         administracao_Produto=0
         Produto.clear()
         tela_main.hud.setCurrentIndex(6)
+
+class Servico:
+    def __init__(self):
+        pass
+    
+    #Funções para adiministração de Servico
+    def clear():
+        #Atribuição de informações base a aba Serviço
+        tela_main.servico_nome_label.setText("Nome do Serviço")
+        tela_main.servico_descricao_txt.setPlainText("Descrição do Serviço")
+        tela_main.servico_valor_label.setText("00.00")    
+
+    def clear_cadastro():
+        #Atribuição de informações base a aba Serviço
+        tela_main.servico_nome_label.setText("")
+        tela_main.servico_descricao_txt.setPlainText("")
+        tela_main.servico_valor_label.setText("")   
+
+    def listar():
+        dados=cls.Servicos.listar()
+        tela_main.servico_tabela.setRowCount(len(dados))
+        for i, serv in enumerate(dados):
+            for j, campo in enumerate(serv):
+                tela_main.servico_tabela.setItem(i, j, QtWidgets.QTableWidgetItem(str(campo)))
+
+    def descricao():
+        #Seleção da linha
+        linha = tela_main.servico_tabela.currentRow()
+        
+        #Seleção se uma linha for selecionada
+        if linha>=0:
+            #Identifica a ID do Serviço
+            id_servico= tela_main.servico_tabela.item(linha, 0).text() 
+            #Cria o objeto Serviço usando a ID selecionada
+            servico=cls.Servicos.read(id_servico)
+
+            #Atribui as informações na Tela
+            tela_main.servico_nome_label.setText(servico.nome)
+            tela_main.servico_descricao_txt.setPlainText(servico.descricao)
+            valor=f'{servico.valor:.2f}'
+            tela_main.servico_valor_label.setText(valor)
+ 
+    def cadastrar():
+
+        #Seta a variavel para fazer o cadastro de Serviços
+        global administracao_servico
+        administracao_servico=int(1)
+
+        tela_main.servico_cad_label.setText("Cadastro do Serviço")
+        #Muda os placeholders para mostrar ao funcionario o que mudar
+        tela_main.servico_cad_nome_txt.setPlaceholderText("Nome do Serviço")
+        tela_main.servico_cad_valor_txt.setPlaceholderText("Valor R$ (Ex: 35,00)")
+        tela_main.servico_cad_desc_txt.setPlaceholderText("Descrição detalhada do Serviço...")
+
+        Servico.clear_cadastro()
+        #Leva a aba de cadastro
+        tela_main.hud.setCurrentIndex(5)
+ 
+    def alterar():
+        global administracao_servico,idServico_att
+        administracao_servico=2
+        
+        Servico.clear_cadastro()
+        tela_main.servico_cad_label.setText("Altere o que estiver diferente")
+        linha = tela_main.servico_tabela.currentRow()
+        if linha==-1:
+            QtWidgets.QMessageBox.warning(tela_main, "Atualização de Serviço", f"<span style='color: #333;'>Selecione um Serviço para poder prosseguir</span>")
+        else:
+            
+            idServico_att= tela_main.servico_tabela.item(linha, 0).text()
+            
+            servico_temp=cls.Servicos.read(idServico_att)
+                        
+            #Muda os placeholders para mostrar ao cliente o que mudar
+            tela_main.servico_cad_nome_txt.setPlaceholderText(servico_temp.nome)
+            tela_main.servico_cad_valor_txt.setPlaceholderText(f'{servico_temp.valor}')
+            tela_main.servico_cad_desc_txt.setPlaceholderText(servico_temp.descricao)
+
+            tela_main.hud.setCurrentIndex(5)
+
+    def salvar():
+        if administracao_servico==int(1):
+
+            #Informações do Serviço
+            nome=tela_main.servico_cad_nome_txt.text().strip()
+            descricao=tela_main.servico_cad_desc_txt.toPlainText().strip()
+            try:
+                valor=float(tela_main.servico_cad_valor_txt.text().replace(",",".").strip())
+            except:                            
+                valor="erro"            
+        
+            if nome=='' or valor=='' or descricao=='':
+                QtWidgets.QMessageBox.warning(tela_main, "Cadastro de Serviço", f"<span style='color: #333;'>Complete todos os campos para prosseguir</span>")
+            
+            elif not isinstance(valor,float):
+                QtWidgets.QMessageBox.warning(tela_main, "Cadastro de Serviço", f"<span style='color: #333;'>Valor inválido!\nUse valores inteiros EX: 20.00</span>")
+            
+            else:
+                try:
+                    cls.Servicos.create(nome,descricao,valor) #Cadastra os dados do cliente
+                    
+                    QtWidgets.QMessageBox.information(tela_main, "Cadastro de Serviço", "<span style='color: #333;'>Serviço cadastrado com sucesso</span>")
+
+                #Se algum erro ocorrer, um alerta irá aparecer na tela 
+                except Exception as e:
+                    QtWidgets.QMessageBox.warning(tela_main, "Cadastro de Serviço", f"<span style='color: #333;'>Houve um problema ao cadastrar o Serviço\nErro:{e}</span>")
+
+            Servico.clear()
+            Servico.listar()
+
+        elif administracao_servico==int(2):
+            
+            #Informações do Serviço
+            nome=tela_main.servico_cad_nome_txt.text().strip()
+            valor_temp=tela_main.servico_cad_valor_txt.text().replace(",",".").strip()
+            descricao=tela_main.servico_cad_desc_txt.toPlainText().strip()
+        
+            if valor_temp!="":        
+                try:
+                    valor=float(valor_temp)
+                except:                            
+                    valor="erro"            
+            
+            if not isinstance(valor,float) and valor_temp!="":
+                QtWidgets.QMessageBox.warning(tela_main, "Cadastro de Serviço", f"<span style='color: #333;'>Valor inválido!\nUse valores inteiros EX: 20.00</span>")
+            
+            else:
+                try:
+                    cls.Servicos.update(idServico_att,nome,descricao,valor)
+
+                    QtWidgets.QMessageBox.information(tela_main, "Atualização de Serviço", "<span style='color: #333;'>Serviço atualizado com sucesso</span>")
+
+                except Exception as e:
+                    QtWidgets.QMessageBox.warning(tela_main, "Cadastro de Serviço", f"<span style='color: #333;'>Erro ao atualizar\nERRO: {e}</span>")
+
+                finally:
+                    Servico.clear()
+                    Servico.listar()
+                    Servico.voltar()
+        else:
+            QtWidgets.QMessageBox.warning(tela_main, "Cadastro de Serviço", f"<span style='color: #333;'>ERRO: {e}</span>")
+
+    def voltar():
+        global administracao_servico
+        administracao_servico=0
+        Servico.clear()
+        tela_main.hud.setCurrentIndex(4)
 
 #########################################################
 log = QtWidgets.QApplication([])
@@ -410,6 +564,16 @@ btn_voltar_produto=tela_main.produto_voltar_btn.clicked.connect(Produto.voltar)
     #Configuração de tabelas
         #Tabelas de Produtos
 tela_main.produto_tabela.cellClicked.connect(Produto.descricao)
+
+        #Configuração dos botões da aba Servicos
+btn_cadastrar_produto=tela_main.servico_cadastro_bt.clicked.connect(Servico.cadastrar)
+btn_alterar_produto=tela_main.servico_atualizar_bt.clicked.connect(Servico.alterar)
+btn_salvar_produto=tela_main.servico_salvar_btn.clicked.connect(Servico.salvar)
+btn_voltar_produto=tela_main.servico_voltar_btn.clicked.connect(Servico.voltar)
+
+    #Configuração de tabelas
+        #Tabelas de Servico
+tela_main.servico_tabela.cellClicked.connect(Servico.descricao)
 
 if __name__ == "__main__":
     test_starter()
