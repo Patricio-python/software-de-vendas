@@ -330,7 +330,7 @@ padding: 10px;</string>
       <item>
        <widget class="QStackedWidget" name="hud">
         <property name="currentIndex">
-         <number>0</number>
+         <number>4</number>
         </property>
         <widget class="QWidget" name="page_8">
          <layout class="QVBoxLayout" name="verticalLayout_welcome">
@@ -804,25 +804,12 @@ border-radius: 8px;</string>
            <number>25</number>
           </property>
           <item>
-           <widget class="QLabel" name="label_4">
-            <property name="minimumSize">
-             <size>
-              <width>0</width>
-              <height>55</height>
-             </size>
-            </property>
-            <property name="styleSheet">
-             <string notr="true">background-color: #3F3F46;
-color: #EAB308;
-font-size: 18pt;
-font-weight: bold;
-border-radius: 8px;</string>
-            </property>
-            <property name="text">
-             <string>Clientes Cadastrados</string>
-            </property>
+           <widget class="QLineEdit" name="buscar_cliente_txt">
             <property name="alignment">
              <set>Qt::AlignCenter</set>
+            </property>
+            <property name="placeholderText">
+             <string>Buscar cliente...</string>
             </property>
            </widget>
           </item>
@@ -1175,6 +1162,16 @@ border-radius: 8px;</string>
            <number>25</number>
           </property>
           <item>
+           <widget class="QLineEdit" name="buscar_servico_txt">
+            <property name="alignment">
+             <set>Qt::AlignCenter</set>
+            </property>
+            <property name="placeholderText">
+             <string>Buscar serviço...</string>
+            </property>
+           </widget>
+          </item>
+          <item>
            <layout class="QHBoxLayout" name="horizontalLayout_servicos_split" stretch="5,4">
             <property name="spacing">
              <number>20</number>
@@ -1477,6 +1474,16 @@ border-radius: 8px;</string>
           <property name="bottomMargin">
            <number>25</number>
           </property>
+          <item>
+           <widget class="QLineEdit" name="buscar_produto_txt">
+            <property name="alignment">
+             <set>Qt::AlignCenter</set>
+            </property>
+            <property name="placeholderText">
+             <string>Buscar produto...</string>
+            </property>
+           </widget>
+          </item>
           <item>
            <layout class="QHBoxLayout" name="horizontalLayout_produtos_split" stretch="5,4">
             <property name="spacing">
