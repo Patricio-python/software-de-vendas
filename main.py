@@ -1,10 +1,10 @@
 from PyQt5 import uic,QtWidgets
 from datetime import datetime
-
-import database as db, classe as cls
+import database.database as db, database.classe as cls
 
 global funcionario_id,funcionario_nome,funcionario_funcao,idCliente_att,idProduto_att
 #Variaveis para funcionario
+
 funcionario_id=0
 funcionario_nome=""
 funcionario_funcao=""
@@ -50,6 +50,18 @@ def entrar():
         #Se não corresponder as credenciais uma tela irá alertar que o acesso está negado
         QtWidgets.QMessageBox.warning(tela_login, "Atenção", "Acesso negado")
 
+
+def popular_tabela(tabela_widget, dados):
+    """Função auxiliar para evitar repetir loops de preenchimento de tabela."""
+    if isinstance(dados, str):  # Caso o fsql retorne uma mensagem de erro
+        print(dados)
+        return
+
+    tabela_widget.setRowCount(len(dados))
+    for i, linha in enumerate(dados):
+        for j, campo in enumerate(linha):
+           tabela_widget.setItem(i, j, QtWidgets.QTableWidgetItem(str(campo)))
+
 #Funções para navegação no programa
 class Nav:
     def __init__(self):
@@ -59,33 +71,35 @@ class Nav:
         tela_main.hud.setCurrentIndex(1)
 
     def aba_clientes():
-        Cliente.listar()
+        Cliente.filtrar_clientes()
         tela_main.hud.setCurrentIndex(2)
 
     def aba_produtos():
-        Produto.listar() #Lista Produtos do banco de dados na tabela
+        Produto.filtrar_produtos() #Lista Produtos do banco de dados na tabela
         Produto.clear() #Limpa as informações que possam ter ficados por uso anterior
         tela_main.hud.setCurrentIndex(6) #Troca a aba atual para a aba de Produtos
 
     def aba_servicos():
         tela_main.hud.setCurrentIndex(4)
-        Servico.listar()
+        Servico.filtrar_servicos()
         Servico.clear()
 
 #Funções para administração de clientes
 class Cliente:
     def __init__(self):
         pass
-    #cria a lista de clientes na aba
-    def listar():
-        dados=cls.Cliente.listar()
-        tela_main.tabela_clientes.setRowCount(len(dados))
-        for i, cli in enumerate(dados):
-            for j, campo in enumerate(cli):
-                tela_main.tabela_clientes.setItem(i, j, QtWidgets.QTableWidgetItem(str(campo)))
-
-        #Funções de navegações
-
+    
+    def filtrar_clientes():
+        termo = tela_main.buscar_cliente_txt.text().strip()
+        
+        # Se estiver vazio, lista todos; se tiver texto, filtra
+        if termo == "":
+            dados = cls.Cliente.listar()
+        else:
+            dados = cls.Cliente.buscar(termo)
+            
+        popular_tabela(tela_main.tabela_clientes, dados)
+    
     def cadastro():
         #Seta a variavel para fazer o cadastro de cientes
         global administracao_cliente
@@ -235,9 +249,22 @@ class Cliente:
         Cliente.clear()
         tela_main.hud.setCurrentIndex(2)
 
+#Funções para administração de Produtos
 class Produto:
     def __init__(self):
         pass
+
+    def filtrar_produtos():
+        termo = tela_main.buscar_produto_txt.text().strip()
+        
+        # Se estiver vazio, lista todos; se tiver texto, filtra
+        if termo == "":
+            dados = cls.Produto.listar()
+        else:
+            dados = cls.Produto.buscar(termo)
+            
+        popular_tabela(tela_main.produto_tabela, dados)
+ 
     #Funções para adiministração de produtos
     def clear():
         #Atribuição de informações base a aba produto
@@ -378,10 +405,22 @@ class Produto:
         Produto.clear()
         tela_main.hud.setCurrentIndex(6)
 
+#Funções para administração de Serviços
 class Servico:
     def __init__(self):
         pass
-    
+
+    def filtrar_servicos():
+        termo = tela_main.buscar_servico_txt.text().strip()
+        
+        # Se estiver vazio, lista todos; se tiver texto, filtra
+        if termo == "":
+            dados = cls.Servicos.listar()
+        else:
+            dados = cls.Servicos.buscar(termo)
+            
+        popular_tabela(tela_main.servico_tabela, dados)
+
     #Funções para adiministração de Servico
     def clear():
         #Atribuição de informações base a aba Serviço
@@ -554,6 +593,9 @@ btn_imprimir_cliente=tela_main.btn_cliente_imprimir.clicked.connect(Cliente.impr
 btn_imprimir_cliente=tela_main.btn_cliente_cadastro_voltar.clicked.connect(Cliente.voltar)
 btn_imprimir_cliente=tela_main.btn_cliente_cadastro_salvar.clicked.connect(Cliente.salvar)
 
+tela_main.buscar_cliente_txt.textChanged.connect(Cliente.filtrar_clientes)
+tela_main.buscar_servico_txt.textChanged.connect(Servico.filtrar_servicos)
+tela_main.buscar_produto_txt.textChanged.connect(Produto.filtrar_produtos)
 
         #Configuração dos botões da aba Produtos
 btn_cadastrar_produto=tela_main.produto_cadastro_btn.clicked.connect(Produto.cadastrar)
