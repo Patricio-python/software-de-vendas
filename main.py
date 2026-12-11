@@ -50,7 +50,6 @@ def entrar():
         #Se não corresponder as credenciais uma tela irá alertar que o acesso está negado
         QtWidgets.QMessageBox.warning(tela_login, "Atenção", "Acesso negado")
 
-
 def popular_tabela(tabela_widget, dados):
     """Função auxiliar para evitar repetir loops de preenchimento de tabela."""
     if isinstance(dados, str):  # Caso o fsql retorne uma mensagem de erro
@@ -68,20 +67,28 @@ class Nav:
         pass
 
     def aba_venda():
+        Venda.listar_servico()
+        Venda.listar_produto()
+        tela_main.buscar_venda_servico_txt.clear()
+        tela_main.buscar_venda_produto_txt.clear()
+        tela_main.venda_cpf.clear()
         tela_main.hud.setCurrentIndex(1)
 
     def aba_clientes():
-        Cliente.filtrar_clientes()
+        tela_main.buscar_cliente_txt.clear()
+        Cliente.filtrar()
         tela_main.hud.setCurrentIndex(2)
 
     def aba_produtos():
-        Produto.filtrar_produtos() #Lista Produtos do banco de dados na tabela
+        tela_main.buscar_produto_txt.clear()
+        Produto.filtrar() #Lista Produtos do banco de dados na tabela
         Produto.clear() #Limpa as informações que possam ter ficados por uso anterior
         tela_main.hud.setCurrentIndex(6) #Troca a aba atual para a aba de Produtos
 
     def aba_servicos():
+        tela_main.buscar_servico_txt.clear()
         tela_main.hud.setCurrentIndex(4)
-        Servico.filtrar_servicos()
+        Servico.filtrar()
         Servico.clear()
 
 #Funções para administração de clientes
@@ -89,7 +96,7 @@ class Cliente:
     def __init__(self):
         pass
     
-    def filtrar_clientes():
+    def filtrar():
         termo = tela_main.buscar_cliente_txt.text().strip()
         
         # Se estiver vazio, lista todos; se tiver texto, filtra
@@ -191,7 +198,7 @@ class Cliente:
 
                         QtWidgets.QMessageBox.information(tela_main, "Cadastro de cliente", "<span style='color: #333;'>Cliente cadastrado com sucesso</span>")
 
-                        Cliente.listar() #Atualiza a lista de clientes
+                        Cliente.filtrar() #Atualiza a lista de clientes
                         Cliente.voltar() #Retorna a pagina de clientes inicial
 
                     #Se algum erro ocorrer, um alerta irá aparecer na tela 
@@ -224,7 +231,7 @@ class Cliente:
 
             finally:
                 Cliente.clear()
-                Cliente.listar()
+                Cliente.filtrar()
                 Cliente.voltar()
         else:
             QtWidgets.QMessageBox.warning(tela_main, "Cadastro de cliente", f"<span style='color: #333;'>ERRO: {e}</span>")
@@ -254,7 +261,7 @@ class Produto:
     def __init__(self):
         pass
 
-    def filtrar_produtos():
+    def filtrar():
         termo = tela_main.buscar_produto_txt.text().strip()
         
         # Se estiver vazio, lista todos; se tiver texto, filtra
@@ -365,7 +372,7 @@ class Produto:
                     QtWidgets.QMessageBox.warning(tela_main, "Cadastro de Produto", f"<span style='color: #333;'>Houve um problema ao cadastrar o Produto\nErro:{e}</span>")
 
             Produto.clear()
-            Produto.listar()
+            Produto.filtrar()
 
         elif administracao_Produto==int(2):
             
@@ -394,7 +401,7 @@ class Produto:
 
                 finally:
                     Produto.clear()
-                    Produto.listar()
+                    Produto.filtrar()
                     Produto.voltar()
         else:
             QtWidgets.QMessageBox.warning(tela_main, "Cadastro de Produto", f"<span style='color: #333;'>ERRO: {e}</span>")
@@ -410,7 +417,7 @@ class Servico:
     def __init__(self):
         pass
 
-    def filtrar_servicos():
+    def filtrar():
         termo = tela_main.buscar_servico_txt.text().strip()
         
         # Se estiver vazio, lista todos; se tiver texto, filtra
@@ -524,7 +531,7 @@ class Servico:
                     QtWidgets.QMessageBox.warning(tela_main, "Cadastro de Serviço", f"<span style='color: #333;'>Houve um problema ao cadastrar o Serviço\nErro:{e}</span>")
 
             Servico.clear()
-            Servico.listar()
+            Servico.filtrar()
 
         elif administracao_servico==int(2):
             
@@ -553,7 +560,7 @@ class Servico:
 
                 finally:
                     Servico.clear()
-                    Servico.listar()
+                    Servico.filtrar()
                     Servico.voltar()
         else:
             QtWidgets.QMessageBox.warning(tela_main, "Cadastro de Serviço", f"<span style='color: #333;'>ERRO: {e}</span>")
@@ -564,6 +571,45 @@ class Servico:
         Servico.clear()
         tela_main.hud.setCurrentIndex(4)
 
+class Venda:
+    def __init__(self):
+        pass
+    
+    def listar_servico():
+        dados=cls.Servicos.listar()
+        tela_main.venda_servico_tabela.setRowCount(len(dados))
+        for i, serv in enumerate(dados):
+            for j, campo in enumerate(serv):
+                tela_main.venda_servico_tabela.setItem(i, j, QtWidgets.QTableWidgetItem(str(campo)))
+
+    def filtrar_servico():
+        termo = tela_main.buscar_venda_servico_txt.text().strip()
+        
+        # Se estiver vazio, lista todos; se tiver texto, filtra
+        if termo == "":
+            dados = cls.Servicos.listar()
+        else:
+            dados = cls.Servicos.buscar(termo)
+            
+        popular_tabela(tela_main.venda_servico_tabela, dados)
+
+    def listar_produto():
+        dados=cls.Produto.listar()
+        tela_main.venda_produto_tabela.setRowCount(len(dados))
+        for i, serv in enumerate(dados):
+            for j, campo in enumerate(serv):
+                tela_main.venda_produto_tabela.setItem(i, j, QtWidgets.QTableWidgetItem(str(campo)))
+
+    def filtrar_produto():
+        termo = tela_main.buscar_venda_produto_txt.text().strip()
+        
+        # Se estiver vazio, lista todos; se tiver texto, filtra
+        if termo == "":
+            dados = cls.Produto.listar()
+        else:
+            dados = cls.Produto.buscar(termo)
+            
+        popular_tabela(tela_main.venda_produto_tabela, dados)
 #########################################################
 log = QtWidgets.QApplication([])
 
@@ -593,9 +639,11 @@ btn_imprimir_cliente=tela_main.btn_cliente_imprimir.clicked.connect(Cliente.impr
 btn_imprimir_cliente=tela_main.btn_cliente_cadastro_voltar.clicked.connect(Cliente.voltar)
 btn_imprimir_cliente=tela_main.btn_cliente_cadastro_salvar.clicked.connect(Cliente.salvar)
 
-tela_main.buscar_cliente_txt.textChanged.connect(Cliente.filtrar_clientes)
-tela_main.buscar_servico_txt.textChanged.connect(Servico.filtrar_servicos)
-tela_main.buscar_produto_txt.textChanged.connect(Produto.filtrar_produtos)
+tela_main.buscar_cliente_txt.textChanged.connect(Cliente.filtrar)
+tela_main.buscar_servico_txt.textChanged.connect(Servico.filtrar)
+tela_main.buscar_produto_txt.textChanged.connect(Produto.filtrar)
+tela_main.buscar_venda_servico_txt.textChanged.connect(Venda.filtrar_servico)
+tela_main.buscar_venda_produto_txt.textChanged.connect(Venda.filtrar_produto)
 
         #Configuração dos botões da aba Produtos
 btn_cadastrar_produto=tela_main.produto_cadastro_btn.clicked.connect(Produto.cadastrar)
