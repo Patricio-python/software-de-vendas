@@ -330,7 +330,7 @@ padding: 10px;</string>
       <item>
        <widget class="QStackedWidget" name="hud">
         <property name="currentIndex">
-         <number>4</number>
+         <number>1</number>
         </property>
         <widget class="QWidget" name="page_8">
          <layout class="QVBoxLayout" name="verticalLayout_welcome">
@@ -394,7 +394,7 @@ Data: 00/00/2026</string>
              <number>10</number>
             </property>
             <item>
-             <widget class="QLineEdit" name="lineEdit">
+             <widget class="QLineEdit" name="venda_cpf">
               <property name="minimumSize">
                <size>
                 <width>0</width>
@@ -407,24 +407,17 @@ Data: 00/00/2026</string>
              </widget>
             </item>
             <item>
-             <widget class="QLabel" name="label_3">
-              <property name="styleSheet">
-               <string notr="true">background-color: #3F3F46;
-color: #EAB308;
-font-weight: bold;
-padding: 6px;
-border-radius: 6px;</string>
-              </property>
-              <property name="text">
-               <string>Catálogo de Serviços</string>
-              </property>
+             <widget class="QLineEdit" name="buscar_venda_servico_txt">
               <property name="alignment">
                <set>Qt::AlignCenter</set>
+              </property>
+              <property name="placeholderText">
+               <string>Buscar Serviço...</string>
               </property>
              </widget>
             </item>
             <item>
-             <widget class="QTableWidget" name="tableWidget">
+             <widget class="QTableWidget" name="venda_servico_tabela">
               <property name="alternatingRowColors">
                <bool>true</bool>
               </property>
@@ -450,24 +443,17 @@ border-radius: 6px;</string>
              </widget>
             </item>
             <item>
-             <widget class="QLabel" name="label_7">
-              <property name="styleSheet">
-               <string notr="true">background-color: #3F3F46;
-color: #EAB308;
-font-weight: bold;
-padding: 6px;
-border-radius: 6px;</string>
-              </property>
-              <property name="text">
-               <string>Catálogo de Produtos</string>
-              </property>
+             <widget class="QLineEdit" name="buscar_venda_produto_txt">
               <property name="alignment">
                <set>Qt::AlignCenter</set>
+              </property>
+              <property name="placeholderText">
+               <string>Buscar Produto...</string>
               </property>
              </widget>
             </item>
             <item>
-             <widget class="QTableWidget" name="tableWidget_2">
+             <widget class="QTableWidget" name="venda_produto_tabela">
               <property name="alternatingRowColors">
                <bool>true</bool>
               </property>
@@ -526,7 +512,7 @@ border-radius: 6px;</string>
              </widget>
             </item>
             <item>
-             <widget class="QSpinBox" name="spinBox">
+             <widget class="QSpinBox" name="qtd_box">
               <property name="minimumSize">
                <size>
                 <width>110</width>
@@ -545,7 +531,7 @@ border-radius: 6px;</string>
              </widget>
             </item>
             <item>
-             <widget class="QPushButton" name="pushButton_5">
+             <widget class="QPushButton" name="venda_add_bt">
               <property name="minimumSize">
                <size>
                 <width>120</width>
@@ -561,7 +547,7 @@ border-radius: 6px;</string>
              </widget>
             </item>
             <item>
-             <widget class="QPushButton" name="pushButton_6">
+             <widget class="QPushButton" name="venda_tirar_bt">
               <property name="minimumSize">
                <size>
                 <width>120</width>
@@ -637,7 +623,7 @@ border-radius: 6px;</string>
              </widget>
             </item>
             <item>
-             <widget class="QTableWidget" name="tableWidget_4">
+             <widget class="QTableWidget" name="carrinho_venda_table">
               <property name="alternatingRowColors">
                <bool>true</bool>
               </property>
@@ -685,7 +671,7 @@ border-radius: 6px;</string>
              </widget>
             </item>
             <item>
-             <widget class="QTableWidget" name="tableWidget_3">
+             <widget class="QTableWidget" name="carrinho_produto_table">
               <property name="alternatingRowColors">
                <bool>true</bool>
               </property>
